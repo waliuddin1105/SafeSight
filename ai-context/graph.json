@@ -236,7 +236,8 @@
         "detection_metrics",
         "preprocessing",
         "release_checks",
-        "adr-0003"
+        "adr-0003",
+        "fyp1_documents"
       ],
       "path": "nodes/architecture.md"
     },
@@ -478,6 +479,20 @@
         "architecture"
       ],
       "path": "nodes/fusion_calibration.md"
+    },
+    {
+      "id": "fyp1_documents",
+      "type": "feature",
+      "status": "implemented",
+      "links": [
+        "architecture",
+        "api",
+        "schema",
+        "training",
+        "inference",
+        "dashboard"
+      ],
+      "path": "nodes/fyp1_documents.md"
     },
     {
       "id": "inference",
@@ -1013,6 +1028,10 @@
       "to": "adr-0003"
     },
     {
+      "from": "architecture",
+      "to": "fyp1_documents"
+    },
+    {
       "from": "artifacts",
       "to": "adr-0006"
     },
@@ -1295,6 +1314,30 @@
     {
       "from": "fusion_calibration",
       "to": "architecture"
+    },
+    {
+      "from": "fyp1_documents",
+      "to": "architecture"
+    },
+    {
+      "from": "fyp1_documents",
+      "to": "api"
+    },
+    {
+      "from": "fyp1_documents",
+      "to": "schema"
+    },
+    {
+      "from": "fyp1_documents",
+      "to": "training"
+    },
+    {
+      "from": "fyp1_documents",
+      "to": "inference"
+    },
+    {
+      "from": "fyp1_documents",
+      "to": "dashboard"
     },
     {
       "from": "inference",
