@@ -17,10 +17,12 @@ and current model lifecycle govern technical details.
 
 `tools/build_fyp1_documents.py` reads the two Word templates from the author's Downloads
 folder and writes `SafeSight_FYP-I_SRS.docx` and `SafeSight_FYP-I_SDS.docx`. The generator
-requires `python-docx`, which is a documentation-only tool and not a runtime dependency.
+requires `python-docx`; `tools/fyp1_diagrams.py` uses Pillow to render component, use-case,
+data-flow, state, navigation and sequence diagrams. The PNG files are embedded in the Word
+documents and saved under `docs/fyp1/diagrams/`.
 
 ## Gotchas
 
-Supervisor, co-supervisor, project code, and signatures remain pending because they were
-not provided. Real-data model quality is a proposed acceptance criterion, not a claim of
+Dr Usama Antuley is the supervisor; the co-supervisor field remains blank. Project code and
+formal signature remain pending. Real-data model quality is a proposed acceptance criterion, not a claim of
 completed validation. Changes to SRS requirement IDs must be reflected in the SDS matrix.

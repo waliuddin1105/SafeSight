@@ -15,6 +15,7 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Inches, Pt
 from docx.table import Table
+from fyp1_diagrams import save_graph_for_lines, sequence
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -74,24 +75,82 @@ def insert_table(doc: Document, anchor, headers: tuple[str, ...], data: list[tup
 
 def diagram(table: Table, lines: list[str]) -> None:
     target = table.cell(0, 0)
-    target.text = "\n".join(lines)
-    for p in target.paragraphs:
-        for run in p.runs:
-            run.font.name = "Consolas"
+    target.text = ""
+    if lines[0].startswith("Reviewer -> Flask:"):
+        path = OUTPUT / "diagrams" / "sequence_00.png"
+        sequence(path, "Upload and test sequence", lines)
+    else:
+        path = save_graph_for_lines(OUTPUT / "diagrams", lines)
+    paragraph = target.paragraphs[0]
+    paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    paragraph.add_run().add_picture(str(path), width=Inches(6.0))
+
+
+def polish(doc: Document, label: str) -> None:
+    for section in doc.sections:
+        section.top_margin = Inches(0.78)
+        section.bottom_margin = Inches(0.72)
+        section.left_margin = Inches(0.82)
+        section.right_margin = Inches(0.82)
+        footer = section.footer.paragraphs[0]
+        footer.text = f"SafeSight  |  FYP-I {label}  |  1 December 2026"
+        footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        for run in footer.runs:
+            run.font.name = "Arial"
             run.font.size = Pt(8)
+            run.font.color.rgb = __import__("docx").shared.RGBColor(100, 116, 130)
+    for index, paragraph in enumerate(doc.paragraphs):
+        paragraph.paragraph_format.space_after = Pt(5)
+        if index in (1, 2, 3):
+            paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            for run in paragraph.runs:
+                run.font.name = "Arial"
+                run.font.bold = index in (1, 2)
+                run.font.size = Pt(17 if index == 1 else 20 if index == 2 else 10)
+        elif paragraph.style.name.startswith("Heading"):
+            paragraph.paragraph_format.space_before = Pt(12)
+            paragraph.paragraph_format.space_after = Pt(6)
+            paragraph.paragraph_format.keep_with_next = True
+            for run in paragraph.runs:
+                run.font.name = "Arial"
+                run.font.color.rgb = __import__("docx").shared.RGBColor(23, 50, 79)
+        elif paragraph.text.startswith("Figure "):
+            paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            paragraph.paragraph_format.keep_with_next = True
+            for run in paragraph.runs:
+                run.font.size = Pt(9)
+                run.font.italic = True
+    for table in doc.tables:
+        for row_index, row in enumerate(table.rows):
+            trpr = row._tr.get_or_add_trPr()
+            trpr.append(OxmlElement("w:cantSplit"))
+            if row_index == 0 and len(table.columns) > 1:
+                for target in row.cells:
+                    shading = OxmlElement("w:shd")
+                    shading.set(qn("w:fill"), "E7F0F5")
+                    target._tc.get_or_add_tcPr().append(shading)
+            for target in row.cells:
+                for paragraph in target.paragraphs:
+                    paragraph.paragraph_format.space_after = Pt(3)
+                    for run in paragraph.runs:
+                        if not run._r.xpath(".//a:blip"):
+                            run.font.name = "Arial"
+                            run.font.size = Pt(8.5)
+                            if row_index == 0 and len(table.columns) > 1:
+                                run.bold = True
 
 
 def common(doc: Document, is_sds: bool) -> None:
     p = doc.paragraphs
     put(p[2], "SafeSight — AI-Powered Industrial Safety Monitoring")
-    put(p[3], "Version: 1.0 (FYP-I design draft, 1 December 2026)")
+    put(p[3], "Version: 1.1 (FYP-I design draft, 1 December 2026)")
     t = doc.tables
-    for index, value in enumerate(("Office-assigned project code pending", "Supervisor name pending", "Co-supervisor: not confirmed", TEAM, "1 December 2026")):
+    for index, value in enumerate(("Office-assigned project code pending", "Dr Usama Antuley", "", TEAM, "1 December 2026")):
         cell(t[0], index, 1, value)
     remove_table(t[1])
-    rows(t[3 if is_sds else 2], [("1.0", "SafeSight project team", "01/12/26", "First SRS/SDS draft based on the proposal and repository design.")])
+    rows(t[3 if is_sds else 2], [("1.0", "SafeSight project team", "01/12/26", "First SRS/SDS draft based on the proposal and repository design."),("1.1", "SafeSight project team", "01/12/26", "Confirmed supervisor and replaced text sketches with formatted diagrams.")])
     sign = t[4 if is_sds else 4]
-    rows(sign, [("1.0", "Supervisor — review pending", "Not signed", "Pending")])
+    rows(sign, [("1.1", "Dr Usama Antuley — review pending", "Not signed", "Pending")])
     normal = doc.styles["Normal"]
     normal.font.name = "Arial"
     normal.font.size = Pt(10)
@@ -180,12 +239,12 @@ def build_srs() -> None:
         123: "[2] SafeSight project team, ‘SafeSight approved implementation plan,’ docs/PLAN.md, repository, 2026.",
         124: "[3] SafeSight project team, ‘OpenAPI contract,’ docs/openapi.json, repository, 2026.",
         125: "[4] Ultralytics, ‘Licensing,’ https://www.ultralytics.com/license (accessed 1 Dec. 2026).",
-        127: "Administrative open items: project code and supervisor names await official assignment; real site footage, guard sequences, target-camera tests, and qualification recordings remain to be collected. This draft leaves signatures pending rather than inventing approval.",
+        127: "Administrative open item: the project code awaits official assignment. Real site footage, guard sequences, target-camera tests, and qualification recordings remain to be collected. Supervisor sign-off is pending.",
     }
     for index, value in replacements.items(): put(p[index], value)
     for index, value in {19:"Supervisor; project team; FYP reviewers; future maintainers and testers.",20:"See definitions table: AP50, FYP, incident, model card, quality gate, source group, and SRS.",21:"FR and NFR IDs are unique; ‘shall’ marks mandatory behavior; Must/Should follows MoSCoW. All times use UTC in storage.",22:"Font and numbering follow the supplied FAST template.",23:"FR-###, NFR-###, UC-ROLE-## and TC-### identify requirements, use cases and tests.",24:"Priority is Must or Should for this FYP-I scope.",25:"A requirement uses a testable ‘shall’ statement.",36:"Upload an image/video and select model version(s).",37:"Review an incident and its evidence.",40:"Five independent model adapters and temporal inference.",41:"Authenticated testing and incident dashboard.",43:"PPE detection and enterprise integration are excluded.",46:"Process and report test footage for all five use cases.",47:"Qualify model versions against explicit held-out metrics.",55:"Source footage and labels must preserve provenance and independent split groups.",58:"The camera view makes the target behavior observable.",60:"Supabase service and local media disk remain available.",77:"1 Authentication; 2 Input; 3 Detection/fusion; 4 Review; 5 Model lifecycle; 6 Health.",78:"2.1 Upload and model selection; 2.2 live browser stream; 2.3 configured camera.",79:"3.1 Five adapters; 3.2 temporal decisions; 3.3 uncertainty.",80:"4.1 Incident list/detail; 4.2 review history; 5.1 training; 5.2 qualification.",116:"Reviewer guide and setup/troubleshooting guide."}.items(): put(p[index],value)
-    rows(t[3],[("Supervisor name pending","Supervisor","After supervisor assignment"),("FYP evaluation committee","Evaluation","At submission"),("Project team","Authors","At submission")])
-    rows(t[5],[("Supervisor / co-supervisor","Review and approve requirements"),("Project team","Implementation and tests"),("Evaluation committee","Assess scope and evidence"),("Maintainer","Operate and update model lifecycle")])
+    rows(t[3],[("Dr Usama Antuley","Supervisor","At submission"),("FYP evaluation committee","Evaluation","At submission"),("Project team","Authors","At submission")])
+    rows(t[5],[("Dr Usama Antuley, supervisor","Review and approve requirements"),("Project team","Implementation and tests"),("Evaluation committee","Assess scope and evidence"),("Maintainer","Operate and update model lifecycle")])
     rows(t[6],[("SRS","Software Requirements Specification"),("SDS","Software Design Specification"),("AP50","Object-detection average precision at IoU 0.50"),("Model card","Versioned artifact metadata and compatibility contract"),("Quality gate","Evidence-based PASS/FAIL qualification policy"),("Source group","Video/scene/session kept within one dataset split")])
     diagram(t[7],["SAFETY REVIEWER / DEVELOPER", "          | HTTPS / JSON", "          v", "  [SafeSight React + Flask] ----> [Supabase Auth]", "          |                 ----> [Supabase PostgreSQL]", "          v", " [Single inference worker] <---- [Camera / upload]", "          |", "  [Versioned models + local evidence]"])
     rows(t[8],[("Safety staff","Review alerts and evidence","False alerts, privacy, clarity"),("Project team","Build, train, maintain","Reproducibility and testability"),("Host organization","Potential future deployment","Camera policy and data control")])
@@ -215,8 +274,9 @@ def build_srs() -> None:
     rows(t[27],[("User / Auth session","Reviewer and local role binding","user ID, supabase_id, role, session expiry"),("Location / Source","Camera or upload context","name, timezone, zone/line, health"),("Processing job / Job frame","Upload state and per-frame results","cursor, status, snapshot, predictions"),("Model version","Immutable model identity","slug, run ID, card hash, quality"),("Incident / Evidence","Alert and media reference","type, time, score, review status, checksum"),("Review","Human decision history","reviewer, decision, notes, time")])
     rows(t[28],[(ident,entry[1],"Inspection / unit / integration / user demo") for ident,entry in [(x[0],x) for x in FR+NFR]])
     rows(t[29],[(ident,entry[3] if ident.startswith('FR') else 'Cross-cutting',"SDS §5.2–5.6" if ident.startswith('FR') else "SDS §2, §5.6",f"TC-{ident}","Planned",entry[2] if ident.startswith('FR') else entry[3]) for ident,entry in [(x[0],x) for x in FR+NFR]])
-    rows(t[30],[("1","Official project code and supervisor/co-supervisor names pending","Project team","Before submission"),("2","Real footage and independent qualification for all five use cases pending","Project team","FYP-II")])
+    rows(t[30],[("1","Official project code pending","Project team","Before submission"),("2","Real footage and independent qualification for all five use cases pending","Project team","FYP-II")])
     OUTPUT.mkdir(parents=True,exist_ok=True)
+    polish(doc,"SRS")
     doc.save(OUTPUT/"SafeSight_FYP-I_SRS.docx")
 
 
@@ -226,11 +286,11 @@ def build_sds() -> None:
     common(doc,True)
     replacements={
       14:"Contents: 1 Introduction; 2 Design Considerations; 3 Architecture; 4 Strategy; 5 Detailed Design; 6 Traceability; 7 Tests; References; Appendices.",
-      17:"This SDS maps SafeSight SRS v1.0 to components, interfaces, data structures and algorithms. It is the FYP-I design baseline for developers, reviewers, and test designers; section references point to the companion SRS.",
+      17:"This SDS maps SafeSight SRS v1.1 to components, interfaces, data structures and algorithms. It is the FYP-I design baseline for developers, reviewers, and test designers; section references point to the companion SRS.",
       19:"Supervisor, project team, FYP evaluation committee, and future maintainers.",
       21:"SafeSight ingests live or recorded footage, runs one model per agreed use case, combines temporal cues, and stores reviewable incidents. See SRS §2 for the problem and scope.",
       23:"This design covers SRS FR-001–FR-018 and NFR-001–NFR-014. Real-data model qualification, throughput measurement on target hardware, and site deployment require FYP-II evidence.",
-      25:"Figure numbers follow this template. Components use Python module names where helpful. The related requirements baseline is SafeSight_FYP-I_SRS.docx v1.0; references [1]–[3] supply proposal and repository design.",
+      25:"Figure numbers follow this template. Components use Python module names where helpful. The related requirements baseline is SafeSight_FYP-I_SRS.docx v1.1; references [1]–[3] supply proposal and repository design.",
       27:"The architecture is implemented as separable UI, API, worker, model adapters and storage. Real-data coverage, site camera conditions, and qualification remain design risks, not assumed achievements.",
       29:"The worker uses a database-backed job queue and a single owner lock; uploaded files and evidence use configured local media roots. Hosted Supabase supplies Auth and PostgreSQL; browser webcam use requires HTTPS or localhost.",
       31:"Python 3.11, Flask REST, React/TypeScript, PyTorch/Ultralytics, MediaPipe, PostgreSQL migrations, and Windows/Linux portability constrain interfaces. The CPU path must remain functional; model files are selected by cards and configuration.",
@@ -256,13 +316,13 @@ def build_sds() -> None:
       85:"Table 26 maps every SRS requirement to a concrete design section and planned test. No requirement is omitted; measured quality and target-hardware acceptance remain pending.",
       87:"Use synthetic fixtures for contract/integration checks only. Verify each trainer’s independent command, split/leakage validation, card replacement, missing-model status, camera/upload lifecycle, job recovery/cancellation, auth boundaries, migrations, evidence access and browser review flow. Real held-out footage is required for precision, recall, delay and false-alert rate. Measure sustained sampling rate on identified hardware.",
       89:"[1] SafeSight project team, ‘SafeSight - AI Powered Industrial Safety Monitoring,’ FYP proposal, FAST-NUCES Karachi, 18 Sep. 2026.",
-      90:"[2] SafeSight project team, ‘SafeSight FYP-I SRS,’ version 1.0, companion document, 1 Dec. 2026.",
+      90:"[2] SafeSight project team, ‘SafeSight FYP-I SRS,’ version 1.1, companion document, 1 Dec. 2026.",
       91:"[3] SafeSight project team, ‘SafeSight approved implementation plan,’ docs/PLAN.md, repository, 2026.",
       92:"[4] SafeSight project team, ‘OpenAPI contract,’ docs/openapi.json, repository, 2026.",
-      94:"The API schema, model-card contract, migrations and per-use-case dataset READMEs in the repository supply implementation-level details. Project code/supervisor fields and real-data evaluation remain open at this draft stage.",
+      94:"The API schema, model-card contract, migrations and per-use-case dataset READMEs in the repository supply implementation-level details. Project code, formal sign-off and real-data evaluation remain open at this draft stage.",
     }
     for index,value in replacements.items():put(p[index],value)
-    rows(t[2],[("Customer","FAST-NUCES FYP evaluation; no external client specified"),("Project","SafeSight — AI-Powered Industrial Safety Monitoring"),("Document","Software Design Specification"),("Document version","1.0"),("Related SRS version","1.0"),("Status","FYP-I draft; sign-off pending"),("Authors",TEAM)])
+    rows(t[2],[("Customer","FAST-NUCES FYP evaluation; no external client specified"),("Project","SafeSight — AI-Powered Industrial Safety Monitoring"),("Document","Software Design Specification"),("Document version","1.1"),("Related SRS version","1.1"),("Status","FYP-I draft; sign-off pending"),("Authors",TEAM)])
     rows(t[5],[("SDS","Software Design Specification"),("SRS","Software Requirements Specification"),("Adapter","Versioned model loader and prediction interface"),("Snapshot","Frozen per-job model and policy selection"),("Evidence","Authenticated incident frame or clip")])
     rows(t[6],[("Correctness","1","Source-group validation, immutable snapshots and explicit uncertainty"),("Maintainability","2","Five independent adapters and versioned cards"),("Security","3","Supabase Auth, local roles and authenticated media"),("Performance","4","Chunked inference, bounded queues, optional CUDA")])
     rows(t[7],[("Label quality / domain shift","High","Provenance, audit, held-out video qualification"),("Supabase or network outage","Medium","Visible errors and recoverable job state"),("GPU throughput / storage","High","CPU fallback, backpressure, resource monitoring"),("Model taxonomy drift","Medium","Card class mapping and compatibility validation")])
@@ -344,10 +404,14 @@ def build_sds() -> None:
       ("Figure 8.5: Train model sequence — UC-DEV-01",["Developer -> Validator: validate(dataset, slug)", "Validator -> Developer: provenance/label report", "Developer -> Trainer: train(config, seed)", "Trainer -> Splitter: assign source groups", "Trainer -> Model store: weights, card, validation report"]),
       ("Figure 8.6: Qualify model sequence — UC-DEV-02",["Developer -> Qualification tool: candidate + event recordings", "Tool -> Registry: load immutable version", "Tool -> Validation footage: calibrate thresholds", "Tool -> Untouched test footage: evaluate alerts", "Tool -> Model store: attestation PASS/FAIL", "Developer -> Activation tool: activate qualified PASS only"]),
     ]
-    for caption,lines in sequences:
+    for sequence_index,(caption,lines) in enumerate(sequences,1):
       paragraph=doc.add_paragraph(caption)
       p[68]._element.addprevious(paragraph._element)
-      insert_table(doc,p[68],("Message flow",),[("\n".join(lines),)])
+      path=OUTPUT/"diagrams"/f"sequence_{sequence_index:02d}.png"
+      sequence(path,caption.split(" — ")[0],lines)
+      table=doc.add_table(rows=1,cols=1)
+      p[68]._element.addprevious(table._element)
+      table.cell(0,0).paragraphs[0].add_run().add_picture(str(path),width=Inches(6.0))
     diagram(t[22],["QUEUED -> RUNNING -> COMPLETED", "    |         |  \\-> PAUSED -> RUNNING", "    |         |  \\-> FAILED", "    \\--------\\----> CANCELLED", "A terminal state does not change without a new job."])
     diagram(t[23],["Login -> Overview -> Testing -> Job timeline", "                     |              |", "                     v              v", "                Sources        Incident detail -> Review", "                     \\----------> Incident filters"])
     diagram(t[24],["TESTING: [Upload | Image | Webcam] [Model/version] [Start]", "         [Job status  progress bar  fps  Cancel]", "         [Video seek bar / boxes] [Detection timeline]", "INCIDENTS: [Type] [Date] [Location] [Status]", "           [Evidence] [Model contributions] [Confirm/Dismiss]"])
@@ -362,6 +426,7 @@ def build_sds() -> None:
       mapping.append((entry[0],"Cross-cutting","Worker/Storage/Security/Model lifecycle","§2; §5.4–5.6",f"TC-{entry[0]}"))
     rows(t[26],mapping)
     OUTPUT.mkdir(parents=True,exist_ok=True)
+    polish(doc,"SDS")
     doc.save(OUTPUT/"SafeSight_FYP-I_SDS.docx")
 
 
