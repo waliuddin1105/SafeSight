@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recording job states — SafeSight</title>
+<style>body{margin:0;background:#f4f4ed;color:#1c3028;font-family:'Segoe UI',Arial,sans-serif}
+.frame{max-width:960px;margin:24px auto}.diagram-container{width:100%;overflow-x:auto}
+svg{width:100%;min-width:960px;display:block}@media print{.diagram-container{overflow-x:visible}svg{min-width:0}}</style>
+</head><body><div class="frame"><div class="diagram-container">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-labelledby="figure_10-title figure_10-desc">
+<title id="figure_10-title">Recording job states</title>
+<desc id="figure_10-desc">SafeSight state machine diagram showing the named components and their relationships.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#56654f"/></marker></defs>
+<rect width="960" height="600" fill="#f4f4ed"/>
+<rect x="32" y="28" width="5" height="44" rx="2" fill="#385b28"/>
+<text x="52" y="48" fill="#385b28" font-size="11" font-weight="700" font-family="'Consolas', monospace" text-anchor="start">STATE MACHINE</text>
+<text x="52" y="76" fill="#1c3028" font-size="27" font-weight="400" font-family="'Georgia', serif" text-anchor="start">Recording job states</text>
+<line x1="52" y1="96" x2="908" y2="96" stroke="#cbd1c6"/>
+<path d="M 225,270 H 286" fill="none" stroke="#385b28" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 457,270 H 552 V 160 H 646" fill="none" stroke="#56654f" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 295,290 H 264 V 152 H 234" fill="none" stroke="#56654f" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 457,290 H 552 V 416 H 646" fill="none" stroke="#56654f" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 225,290 H 256 V 440 H 286" fill="none" stroke="#56654f" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 376,320 V 392" fill="none" stroke="#56654f" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="63" y="240" width="162" height="80" rx="7" fill="#ffffff" stroke="#cbd1c6" stroke-width="1"/>
+<text x="144" y="274" fill="#1c3028" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, sans-serif" text-anchor="middle">Queued</text>
+<text x="144" y="302" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="middle">await worker claim</text>
+<rect x="295" y="240" width="162" height="80" rx="7" fill="#ecf3df" stroke="#385b28" stroke-width="1.5"/>
+<text x="376" y="274" fill="#1c3028" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, sans-serif" text-anchor="middle">Running</text>
+<text x="376" y="302" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="middle">sample + infer</text>
+<rect x="655" y="120" width="162" height="80" rx="7" fill="#ffffff" stroke="#cbd1c6" stroke-width="1"/>
+<text x="736" y="154" fill="#1c3028" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, sans-serif" text-anchor="middle">Completed</text>
+<text x="736" y="182" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="middle">terminal success</text>
+<rect x="63" y="112" width="162" height="80" rx="7" fill="#ffffff" stroke="#cbd1c6" stroke-width="1"/>
+<text x="144" y="146" fill="#1c3028" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, sans-serif" text-anchor="middle">Paused</text>
+<text x="144" y="174" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="middle">recoverable wait</text>
+<rect x="655" y="376" width="162" height="80" rx="7" fill="#ffffff" stroke="#cbd1c6" stroke-width="1"/>
+<text x="736" y="410" fill="#1c3028" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, sans-serif" text-anchor="middle">Failed</text>
+<text x="736" y="438" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="middle">visible error</text>
+<rect x="295" y="400" width="162" height="80" rx="7" fill="#ffffff" stroke="#cbd1c6" stroke-width="1"/>
+<text x="376" y="434" fill="#1c3028" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, sans-serif" text-anchor="middle">Cancelled</text>
+<text x="376" y="462" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="middle">terminal request</text>
+<line x1="52" y1="552" x2="908" y2="552" stroke="#cbd1c6"/>
+<text x="52" y="576" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="start">SAFESIGHT  /  FYP-I DESIGN BASELINE</text>
+<text x="908" y="576" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="end">STATE MACHINE</text>
+</svg></div></div></body></html>

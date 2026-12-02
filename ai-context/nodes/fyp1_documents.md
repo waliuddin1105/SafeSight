@@ -17,9 +17,9 @@ and current model lifecycle govern technical details.
 
 `tools/build_fyp1_documents.py` reads the two Word templates from the author's Downloads
 folder and writes `SafeSight_FYP-I_SRS.docx` and `SafeSight_FYP-I_SDS.docx`. The generator
-requires `python-docx`; `tools/fyp1_diagrams.py` uses Pillow to render component, use-case,
-data-flow, state, navigation and sequence diagrams. The PNG files are embedded in the Word
-documents and saved under `docs/fyp1/diagrams/`.
+requires `python-docx`. `tools/build_fyp1_diagrams.py` creates editable Diagram Design
+HTML/SVG sources using the SafeSight frontend palette. The Diagram Design plugin exports
+PNG files embedded in the Word documents and saved under `docs/fyp1/diagrams/`.
 
 ## Gotchas
 

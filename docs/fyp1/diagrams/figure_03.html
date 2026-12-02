@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System component architecture — SafeSight</title>
+<style>body{margin:0;background:#f4f4ed;color:#1c3028;font-family:'Segoe UI',Arial,sans-serif}
+.frame{max-width:960px;margin:24px auto}.diagram-container{width:100%;overflow-x:auto}
+svg{width:100%;min-width:960px;display:block}@media print{.diagram-container{overflow-x:visible}svg{min-width:0}}</style>
+</head><body><div class="frame"><div class="diagram-container">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-labelledby="figure_03-title figure_03-desc">
+<title id="figure_03-title">System component architecture</title>
+<desc id="figure_03-desc">SafeSight architecture diagram showing the named components and their relationships.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#56654f"/></marker></defs>
+<rect width="960" height="600" fill="#f4f4ed"/>
+<rect x="32" y="28" width="5" height="44" rx="2" fill="#385b28"/>
+<text x="52" y="48" fill="#385b28" font-size="11" font-weight="700" font-family="'Consolas', monospace" text-anchor="start">ARCHITECTURE</text>
+<text x="52" y="76" fill="#1c3028" font-size="27" font-weight="400" font-family="'Georgia', serif" text-anchor="start">System component architecture</text>
+<line x1="52" y1="96" x2="908" y2="96" stroke="#cbd1c6"/>
+<path d="M 251,251 H 277" fill="none" stroke="#385b28" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 448,241 H 472 V 191 H 496" fill="none" stroke="#56654f" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 448,261 H 564 V 254 H 679" fill="none" stroke="#56654f" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 367,291 V 344" fill="none" stroke="#56654f" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 448,392 H 496" fill="none" stroke="#56654f" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 286,392 H 256 V 416 H 226" fill="none" stroke="#56654f" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="89" y="211" width="162" height="80" rx="7" fill="#ffffff" stroke="#cbd1c6" stroke-width="1"/>
+<text x="170" y="245" fill="#1c3028" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, sans-serif" text-anchor="middle">Browser UI</text>
+<text x="170" y="273" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="middle">React / TypeScript</text>
+<rect x="286" y="211" width="162" height="80" rx="7" fill="#ecf3df" stroke="#385b28" stroke-width="1.5"/>
+<text x="367" y="245" fill="#1c3028" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, sans-serif" text-anchor="middle">Flask API</text>
+<text x="367" y="273" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="middle">auth • routes • jobs</text>
+<rect x="505" y="151" width="162" height="80" rx="7" fill="#ffffff" stroke="#cbd1c6" stroke-width="1"/>
+<text x="586" y="185" fill="#1c3028" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, sans-serif" text-anchor="middle">Supabase Auth</text>
+<text x="586" y="213" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="middle">hosted identity</text>
+<rect x="688" y="214" width="162" height="80" rx="7" fill="#ffffff" stroke="#cbd1c6" stroke-width="1"/>
+<text x="769" y="248" fill="#1c3028" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, sans-serif" text-anchor="middle">PostgreSQL</text>
+<text x="769" y="276" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="middle">jobs + incidents</text>
+<rect x="286" y="352" width="162" height="80" rx="7" fill="#ffffff" stroke="#cbd1c6" stroke-width="1"/>
+<text x="367" y="377" fill="#1c3028" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, sans-serif" text-anchor="middle">Inference</text>
+<text x="367" y="395" fill="#1c3028" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, sans-serif" text-anchor="middle">worker</text>
+<text x="367" y="414" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="middle">single processing</text>
+<text x="367" y="425" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="middle">owner</text>
+<rect x="505" y="352" width="162" height="80" rx="7" fill="#ffffff" stroke="#cbd1c6" stroke-width="1"/>
+<text x="586" y="386" fill="#1c3028" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, sans-serif" text-anchor="middle">Five adapters</text>
+<text x="586" y="414" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="middle">independent model</text>
+<text x="586" y="425" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="middle">contracts</text>
+<rect x="55" y="376" width="162" height="80" rx="7" fill="#ffffff" stroke="#cbd1c6" stroke-width="1"/>
+<text x="136" y="410" fill="#1c3028" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, sans-serif" text-anchor="middle">Local media</text>
+<text x="136" y="438" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="middle">clips + evidence</text>
+<text x="136" y="449" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="middle">frames</text>
+<line x1="52" y1="552" x2="908" y2="552" stroke="#cbd1c6"/>
+<text x="52" y="576" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="start">SAFESIGHT  /  FYP-I DESIGN BASELINE</text>
+<text x="908" y="576" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="end">ARCHITECTURE</text>
+</svg></div></div></body></html>

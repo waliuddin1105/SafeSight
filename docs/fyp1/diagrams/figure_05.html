@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deployment nodes — SafeSight</title>
+<style>body{margin:0;background:#f4f4ed;color:#1c3028;font-family:'Segoe UI',Arial,sans-serif}
+.frame{max-width:960px;margin:24px auto}.diagram-container{width:100%;overflow-x:auto}
+svg{width:100%;min-width:960px;display:block}@media print{.diagram-container{overflow-x:visible}svg{min-width:0}}</style>
+</head><body><div class="frame"><div class="diagram-container">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-labelledby="figure_05-title figure_05-desc">
+<title id="figure_05-title">Deployment nodes</title>
+<desc id="figure_05-desc">SafeSight deployment diagram showing the named components and their relationships.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#56654f"/></marker></defs>
+<rect width="960" height="600" fill="#f4f4ed"/>
+<rect x="32" y="28" width="5" height="44" rx="2" fill="#385b28"/>
+<text x="52" y="48" fill="#385b28" font-size="11" font-weight="700" font-family="'Consolas', monospace" text-anchor="start">DEPLOYMENT</text>
+<text x="52" y="76" fill="#1c3028" font-size="27" font-weight="400" font-family="'Georgia', serif" text-anchor="start">Deployment nodes</text>
+<line x1="52" y1="96" x2="908" y2="96" stroke="#cbd1c6"/>
+<path d="M 265,281 H 320" fill="none" stroke="#385b28" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 491,281 H 531" fill="none" stroke="#56654f" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 410,321 V 368" fill="none" stroke="#56654f" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 621,321 V 344 H 726 V 368" fill="none" stroke="#56654f" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="103" y="241" width="162" height="80" rx="7" fill="#ffffff" stroke="#cbd1c6" stroke-width="1"/>
+<text x="184" y="266" fill="#1c3028" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, sans-serif" text-anchor="middle">Reviewer</text>
+<text x="184" y="284" fill="#1c3028" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, sans-serif" text-anchor="middle">browser</text>
+<text x="184" y="303" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="middle">webcam / upload</text>
+<rect x="329" y="241" width="162" height="80" rx="7" fill="#ecf3df" stroke="#385b28" stroke-width="1.5"/>
+<text x="410" y="275" fill="#1c3028" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, sans-serif" text-anchor="middle">Host: API + UI</text>
+<text x="410" y="303" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="middle">Flask + static</text>
+<text x="410" y="314" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="middle">frontend</text>
+<rect x="540" y="241" width="162" height="80" rx="7" fill="#ffffff" stroke="#cbd1c6" stroke-width="1"/>
+<text x="621" y="275" fill="#1c3028" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, sans-serif" text-anchor="middle">Host: worker</text>
+<text x="621" y="303" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="middle">decode + inference</text>
+<rect x="329" y="376" width="162" height="80" rx="7" fill="#ffffff" stroke="#cbd1c6" stroke-width="1"/>
+<text x="410" y="401" fill="#1c3028" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, sans-serif" text-anchor="middle">Supabase Auth +</text>
+<text x="410" y="419" fill="#1c3028" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, sans-serif" text-anchor="middle">DB</text>
+<text x="410" y="438" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="middle">hosted TLS service</text>
+<rect x="645" y="376" width="162" height="80" rx="7" fill="#ffffff" stroke="#cbd1c6" stroke-width="1"/>
+<text x="726" y="401" fill="#1c3028" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, sans-serif" text-anchor="middle">Local models +</text>
+<text x="726" y="419" fill="#1c3028" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, sans-serif" text-anchor="middle">media</text>
+<text x="726" y="438" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="middle">persistent host volume</text>
+<rect x="103" y="376" width="162" height="80" rx="7" fill="#ffffff" stroke="#cbd1c6" stroke-width="1"/>
+<text x="184" y="401" fill="#1c3028" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, sans-serif" text-anchor="middle">RTSP / USB</text>
+<text x="184" y="419" fill="#1c3028" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, sans-serif" text-anchor="middle">source</text>
+<text x="184" y="438" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="middle">optional source</text>
+<text x="184" y="449" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="middle">adapter</text>
+<line x1="52" y1="552" x2="908" y2="552" stroke="#cbd1c6"/>
+<text x="52" y="576" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="start">SAFESIGHT  /  FYP-I DESIGN BASELINE</text>
+<text x="908" y="576" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="end">DEPLOYMENT</text>
+</svg></div></div></body></html>

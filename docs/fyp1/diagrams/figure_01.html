@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System context — SafeSight</title>
+<style>body{margin:0;background:#f4f4ed;color:#1c3028;font-family:'Segoe UI',Arial,sans-serif}
+.frame{max-width:960px;margin:24px auto}.diagram-container{width:100%;overflow-x:auto}
+svg{width:100%;min-width:960px;display:block}@media print{.diagram-container{overflow-x:visible}svg{min-width:0}}</style>
+</head><body><div class="frame"><div class="diagram-container">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-labelledby="figure_01-title figure_01-desc">
+<title id="figure_01-title">System context</title>
+<desc id="figure_01-desc">SafeSight context diagram showing the named components and their relationships.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#56654f"/></marker></defs>
+<rect width="960" height="600" fill="#f4f4ed"/>
+<rect x="32" y="28" width="5" height="44" rx="2" fill="#385b28"/>
+<text x="52" y="48" fill="#385b28" font-size="11" font-weight="700" font-family="'Consolas', monospace" text-anchor="start">CONTEXT</text>
+<text x="52" y="76" fill="#1c3028" font-size="27" font-weight="400" font-family="'Georgia', serif" text-anchor="start">System context</text>
+<line x1="52" y1="96" x2="908" y2="96" stroke="#cbd1c6"/>
+<path d="M 265,257 H 376" fill="none" stroke="#385b28" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 547,247 H 595 V 200 H 643" fill="none" stroke="#56654f" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 547,267 H 595 V 305 H 643" fill="none" stroke="#56654f" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 265,404 H 376" fill="none" stroke="#56654f" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 547,404 H 643" fill="none" stroke="#56654f" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="103" y="217" width="162" height="80" rx="7" fill="#ffffff" stroke="#cbd1c6" stroke-width="1"/>
+<text x="184" y="251" fill="#1c3028" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, sans-serif" text-anchor="middle">Safety reviewer</text>
+<text x="184" y="279" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="middle">auth • test • review</text>
+<rect x="385" y="217" width="162" height="80" rx="7" fill="#ecf3df" stroke="#385b28" stroke-width="1.5"/>
+<text x="466" y="251" fill="#1c3028" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, sans-serif" text-anchor="middle">React / Flask</text>
+<text x="466" y="279" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="middle">browser + REST</text>
+<text x="466" y="290" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="middle">boundary</text>
+<rect x="652" y="160" width="162" height="80" rx="7" fill="#ffffff" stroke="#cbd1c6" stroke-width="1"/>
+<text x="733" y="194" fill="#1c3028" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, sans-serif" text-anchor="middle">Supabase Auth</text>
+<text x="733" y="222" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="middle">hosted identity</text>
+<rect x="652" y="265" width="162" height="80" rx="7" fill="#ffffff" stroke="#cbd1c6" stroke-width="1"/>
+<text x="733" y="299" fill="#1c3028" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, sans-serif" text-anchor="middle">PostgreSQL</text>
+<text x="733" y="327" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="middle">jobs + incidents</text>
+<rect x="103" y="364" width="162" height="80" rx="7" fill="#ffffff" stroke="#cbd1c6" stroke-width="1"/>
+<text x="184" y="398" fill="#1c3028" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, sans-serif" text-anchor="middle">Camera / upload</text>
+<text x="184" y="426" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="middle">live + recorded media</text>
+<rect x="385" y="364" width="162" height="80" rx="7" fill="#ffffff" stroke="#cbd1c6" stroke-width="1"/>
+<text x="466" y="389" fill="#1c3028" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, sans-serif" text-anchor="middle">Inference</text>
+<text x="466" y="407" fill="#1c3028" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, sans-serif" text-anchor="middle">worker</text>
+<text x="466" y="426" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="middle">single processing</text>
+<text x="466" y="437" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="middle">owner</text>
+<rect x="652" y="364" width="162" height="80" rx="7" fill="#ffffff" stroke="#cbd1c6" stroke-width="1"/>
+<text x="733" y="389" fill="#1c3028" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, sans-serif" text-anchor="middle">Models +</text>
+<text x="733" y="407" fill="#1c3028" font-size="16" font-weight="600" font-family="'Segoe UI', Arial, sans-serif" text-anchor="middle">evidence</text>
+<text x="733" y="426" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="middle">versioned weights +</text>
+<text x="733" y="437" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="middle">local files</text>
+<line x1="52" y1="552" x2="908" y2="552" stroke="#cbd1c6"/>
+<text x="52" y="576" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="start">SAFESIGHT  /  FYP-I DESIGN BASELINE</text>
+<text x="908" y="576" fill="#68786f" font-size="10" font-weight="400" font-family="'Consolas', monospace" text-anchor="end">CONTEXT</text>
+</svg></div></div></body></html>
