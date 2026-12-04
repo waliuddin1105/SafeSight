@@ -7,7 +7,7 @@ import pytest
 import torch
 
 from safesight.contracts import CLASSES
-from safesight.model_loaders.registry import Registry, YoloAdapter, ModelCard
+from safesight.model_loaders.registry import Registry, YoloAdapter, ModelCard, resolve_detector_classes
 from safesight.contracts.model_card import DeploymentPointer, QualificationAttestation, contract_sha256
 
 
@@ -238,6 +238,49 @@ def test_smoking_batch_maps_crop_boxes_to_each_original_frame():
     assert adapter.model.calls == [2, 2]
     assert [prediction.timestamp for prediction in predictions] == [0.0, 0.2]
     assert all(any(d.label == "cigarette" and d.box[0] > 0.2 for d in p.detections) for p in predictions)
+
+
+def test_imported_detector_maps_supported_classes_and_drops_vape():
+    import numpy as np
+
+    card = ModelCard(
+        schema_version=2, slug="cigarette_smoking", loader="ultralytics",
+        architecture="yolo26m-p2", classes=["cigarette", "person", "smoke"],
+        artifact="fixture.pt", sha256="0" * 64, run_id="fixture",
+        input_size=640, thresholds={}, quality={"status": "FAIL"},
+        checkpoint_classes=["Cigarette", "Person", "Smoke", "Vape"],
+        class_id_map=["cigarette", "person", "smoke", None],
+    )
+    names = {0: "Cigarette", 1: "Person", 2: "Smoke", 3: "Vape"}
+    mapping = resolve_detector_classes(card, names)
+    assert mapping == ["cigarette", "person", "smoke", None]
+    with pytest.raises(ValueError, match="Checkpoint classes"):
+        resolve_detector_classes(card, {**names, 3: "Cigarette"})
+
+    class Values:
+        def __init__(self, data):
+            self.data = data
+
+        def cpu(self):
+            return self
+
+        def tolist(self):
+            return self.data
+
+    class Detector:
+        def predict(self, _images, **_kwargs):
+            boxes = type("Boxes", (), {
+                "xyxyn": Values([[0.1, 0.1, 0.2, 0.2], [0.4, 0.4, 0.5, 0.5]]),
+                "conf": Values([0.8, 0.9]), "cls": Values([0, 3]),
+            })()
+            return [type("Result", (), {"boxes": boxes})()]
+
+    adapter = YoloAdapter.__new__(YoloAdapter)
+    adapter.card, adapter.model, adapter.device = card, Detector(), "cpu"
+    adapter.class_id_map = mapping
+    adapter.nms_iou, adapter.containment_threshold = 0.45, 0.8
+    prediction = adapter.predict(np.zeros((64, 64, 3), dtype=np.uint8), 0.0)
+    assert [(item.label, item.score) for item in prediction.detections] == [("cigarette", 0.8)]
 
 
 def test_lazy_registry_loads_only_selected_model_and_pose(tmp_path, monkeypatch):

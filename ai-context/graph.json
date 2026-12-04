@@ -183,6 +183,18 @@
       "path": "decisions/0015-curated-fire-smoke-training.md"
     },
     {
+      "id": "adr-0016",
+      "type": "decision",
+      "status": "accepted",
+      "links": [
+        "artifacts",
+        "inference",
+        "cigarette_smoking",
+        "quality"
+      ],
+      "path": "decisions/0016-explicit-imported-detector-class-maps.md"
+    },
+    {
       "id": "index",
       "type": "index",
       "status": "implemented",
@@ -249,6 +261,7 @@
         "adr-0006",
         "adr-0012",
         "adr-0013",
+        "adr-0016",
         "architecture",
         "verification"
       ],
@@ -297,7 +310,8 @@
       "links": [
         "architecture",
         "quality",
-        "dataset_cigarette_smoking"
+        "dataset_cigarette_smoking",
+        "adr-0016"
       ],
       "path": "nodes/cigarette_smoking.md"
     },
@@ -892,6 +906,22 @@
       "to": "adr-0014"
     },
     {
+      "from": "adr-0016",
+      "to": "artifacts"
+    },
+    {
+      "from": "adr-0016",
+      "to": "inference"
+    },
+    {
+      "from": "adr-0016",
+      "to": "cigarette_smoking"
+    },
+    {
+      "from": "adr-0016",
+      "to": "quality"
+    },
+    {
       "from": "index",
       "to": "architecture"
     },
@@ -1045,6 +1075,10 @@
     },
     {
       "from": "artifacts",
+      "to": "adr-0016"
+    },
+    {
+      "from": "artifacts",
       "to": "architecture"
     },
     {
@@ -1110,6 +1144,10 @@
     {
       "from": "cigarette_smoking",
       "to": "dataset_cigarette_smoking"
+    },
+    {
+      "from": "cigarette_smoking",
+      "to": "adr-0016"
     },
     {
       "from": "dashboard",

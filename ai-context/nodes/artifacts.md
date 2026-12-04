@@ -2,7 +2,7 @@
 id: artifacts
 type: component
 status: implemented
-links: [adr-0006, adr-0012, adr-0013, architecture, verification]
+links: [adr-0006, adr-0012, adr-0013, adr-0016, architecture, verification]
 ---
 # Artifacts
 
@@ -32,6 +32,10 @@ offline/shared-drive fallback. Imported versions remain inactive; see docs/MODEL
 Missing deployments never expose absolute device paths. Health reports distinguish no
 installed model from installed evaluation versions; production loading requires a matching
 PASS attestation. Schema-v1 cards remain read-only compatibility inputs during migration.
+
+Imported YOLO cards may explicitly record raw checkpoint classes and a per-ID mapping to
+canonical task classes. `null` drops a raw class; the loader verifies the exact original
+class order before inference. See ADR 0016.
 
 Shared bundles optionally include training recipes, reports, and matching qualification
 attestations. Qualification reads frozen temporal policy and local preprocessing assets; no

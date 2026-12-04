@@ -38,3 +38,7 @@ throughput only and never establish accuracy; measured values and limits are rec
 in docs/VERIFY.md.
 
 P1-P8 verification uses non-training state/fixture tests and PostgreSQL/browser integration. Real default-admin Supabase login/refresh/logout and browser login/logout pass. Benchmark and Docker limitations are explicit in docs/VERIFY.md.
+
+The imported YOLO26m-P2 cigarette evaluation candidate was loaded with its exact raw
+class order, explicit Vape suppression, a real blank-frame inference call, and an upload
+snapshot. This verifies compatibility, not alert accuracy or qualified production use.

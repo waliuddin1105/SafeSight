@@ -157,6 +157,39 @@ class PoseExtractor:
         self.model.close()
 
 
+def resolve_detector_classes(card: ModelCard, names: dict[int, str]) -> list[str | None]:
+    """Verify raw checkpoint labels and map supported outputs to task labels.
+
+    Imported checkpoints may expose extra classes. A card must name every raw
+    class in ID order and explicitly mark ignored outputs as null. No implicit
+    case conversion or semantic aliasing is allowed at runtime.
+    """
+    try:
+        raw = [names[index] for index in range(len(names))]
+    except (KeyError, TypeError) as error:
+        raise ValueError("Checkpoint class IDs must be contiguous from zero") from error
+    extras = card.model_extra or {}
+    checkpoint_classes = extras.get("checkpoint_classes")
+    class_id_map = extras.get("class_id_map")
+    if checkpoint_classes is None and class_id_map is None:
+        if raw != card.classes:
+            raise ValueError("Weights and model-card classes differ in ID order")
+        return list(card.classes)
+    if (
+        not isinstance(checkpoint_classes, list)
+        or checkpoint_classes != raw
+        or not isinstance(class_id_map, list)
+        or len(class_id_map) != len(raw)
+        or not all(value is None or isinstance(value, str) for value in class_id_map)
+        or set(value for value in class_id_map if value is not None) != set(card.classes)
+        or not any(value is not None for value in class_id_map)
+    ):
+        raise ValueError("Checkpoint classes or explicit class ID map differ from model card")
+    if any(value is not None and value not in CLASSES[card.slug] for value in class_id_map):
+        raise ValueError("Class ID map contains an unsupported task label")
+    return class_id_map
+
+
 class YoloAdapter:
     def __init__(self, card: ModelCard, artifact: Path, device: str):
         from ultralytics import YOLO
@@ -166,8 +199,7 @@ class YoloAdapter:
         self.containment_threshold = card.postprocessing.containment_threshold
         self.inference_floor = card.postprocessing.inference_floor
         self.model = YOLO(str(artifact), task="detect")
-        if set(self.model.names.values()) != set(card.classes) or len(self.model.names) != len(card.classes):
-            raise ValueError("Weights and model-card classes differ")
+        self.class_id_map = resolve_detector_classes(card, self.model.names)
 
     def predict(self, rgb: np.ndarray, timestamp: float) -> Prediction:
         return self.predict_batch([rgb], [timestamp])[0]
@@ -186,11 +218,17 @@ class YoloAdapter:
             agnostic_nms=False,
             verbose=False,
         )
-        detections_by_frame = [
-            [Detection(self.card.classes[int(c)], float(s), tuple(map(float, b)))
-             for b, s, c in zip(result.boxes.xyxyn.cpu().tolist(), result.boxes.conf.cpu().tolist(), result.boxes.cls.cpu().tolist())]
-            for result in results
-        ]
+        class_id_map = getattr(self, "class_id_map", self.card.classes)
+        detections_by_frame = []
+        for result in results:
+            detections = []
+            for box, score, class_id in zip(
+                result.boxes.xyxyn.cpu().tolist(), result.boxes.conf.cpu().tolist(), result.boxes.cls.cpu().tolist()
+            ):
+                label = class_id_map[int(class_id)]
+                if label is not None:
+                    detections.append(Detection(label, float(score), tuple(map(float, box))))
+            detections_by_frame.append(detections)
         if self.card.slug == "cigarette_smoking":
             crop_images, crop_origins = [], []
             for frame_index, (rgb, detections) in enumerate(zip(images, detections_by_frame)):
@@ -220,8 +258,8 @@ class YoloAdapter:
                 for box, score, class_id in zip(
                     crop.boxes.xyxyn.cpu().tolist(), crop.boxes.conf.cpu().tolist(), crop.boxes.cls.cpu().tolist()
                 ):
-                    label = self.card.classes[int(class_id)]
-                    if label == "person":
+                    label = class_id_map[int(class_id)]
+                    if label is None or label == "person":
                         continue
                     mapped = (
                         (left + box[0] * (right - left)) / width,

@@ -1,0 +1,47 @@
+{
+  "schema_version": 2,
+  "slug": "cigarette_smoking",
+  "loader": "ultralytics",
+  "architecture": "yolo26m-p2",
+  "classes": ["cigarette", "person", "smoke"],
+  "checkpoint_classes": ["Cigarette", "Person", "Smoke", "Vape"],
+  "class_id_map": ["cigarette", "person", "smoke", null],
+  "artifact": "cigarette_smoking/versions/imported-cigarette-p2-v2/best.pt",
+  "sha256": "ff9d0c3e8c3a149bba0d77087f5c53b79e106e61ba0ec5e325daed70e3d86e5d",
+  "run_id": "imported-cigarette-p2-v2",
+  "input_size": 640,
+  "postprocessing": {
+    "nms_iou": 0.45,
+    "containment_threshold": 0.8,
+    "inference_floor": 0.05,
+    "display_floor": 0.1
+  },
+  "thresholds": {},
+  "quality": {
+    "status": "FAIL",
+    "reasons": [
+      "Imported checkpoint has no SafeSight validation or untouched-test qualification.",
+      "Alert thresholds have not been calibrated to the target precision.",
+      "The checkpoint has no lighter class, so the hidden-cigarette cue path is unavailable."
+    ]
+  },
+  "synthetic": false,
+  "preprocessing": "v1",
+  "metrics": {},
+  "dataset": {
+    "fingerprint": null,
+    "provenance": "User-provided cigarette_small/weights/best.pt checkpoint; training dataset and labels were not supplied."
+  },
+  "library_versions": {
+    "python": "3.11.14",
+    "torch": "2.7.1+cu126",
+    "ultralytics": "8.3.200"
+  },
+  "created_at": "2026-12-04T13:15:47Z",
+  "known_limitations": [
+    "The raw Vape class is deliberately ignored because vaping is outside the SafeSight smoking taxonomy.",
+    "Smoke boxes alone do not establish that smoke originated from a cigarette.",
+    "No lighter detections are available for hidden-cigarette inference.",
+    "Accuracy, alert precision, alert recall, and operating thresholds are unverified."
+  ]
+}

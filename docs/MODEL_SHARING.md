@@ -76,7 +76,8 @@ accuracy or replace joint smoking/fire fusion evaluation.
 
 Weights/card, available training_config.json/training_report.json, and matching qualification
 attestations are bundled; detailed qualification galleries and dataset provenance remain on
-the training computer unless separately shared. No real trained weights exist yet,
-so transfer checks use inert synthetic files. Remote HTTPS transfer remains unverified.
+the training computer unless separately shared. Imported real checkpoints are available
+for explicit evaluation, but none of their alert metrics is established by the transfer
+workflow. Remote HTTPS transfer remains unverified.
 
 Transferred recipes support later qualification with local data. Qualification uses the frozen card temporal policy and the receiving model root for preprocessing assets. Relative paths remain rooted in the receiving checkout.

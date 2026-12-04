@@ -1,5 +1,21 @@
 # M0-M7 verification record
 
+## Imported cigarette P2 candidate (2026-12-04)
+
+- Copied the user-provided 127,264,437-byte checkpoint into
+  `models/cigarette_smoking/versions/imported-cigarette-p2-v2/`; its copied SHA-256
+  matches the source and the model card. Git marks the weight for LFS.
+- Ultralytics 8.3.200 loaded the YOLO26m-P2 detector and reported raw classes in ID
+  order: Cigarette, Person, Smoke, Vape. The card maps the first three to SafeSight
+  labels and ignores Vape; no accuracy or threshold metrics were supplied.
+- Eight focused model-contract tests pass, including ID-order mismatch rejection and
+  ignored-class filtering. The actual checkpoint passed evaluation-mode registry
+  validation, adapter activation on CPU, a blank-frame inference call, and the
+  upload snapshot path. The context graph passes its check.
+- This establishes software compatibility only. Smoking event precision, recall,
+  cigarette-smoke source attribution, target-GPU speed, and production qualification
+  remain unverified. The checkpoint has no lighter output for hidden-cigarette cues.
+
 ## Curated fire/smoke training recipe (2026-11-25)
 
 - Both fire/smoke configs select `datasets/fire_smoke_curated`, 50 maximum epochs and
