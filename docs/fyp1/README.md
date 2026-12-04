@@ -2,11 +2,18 @@
 
 - `SafeSight_FYP-I_SRS.docx`: requirements baseline using the supplied FAST SRS template.
 - `SafeSight_FYP-I_SDS.docx`: design baseline using the supplied FAST SDS template.
+- `../SafeSight_FYP-I_Final_Report.docx`: FYP-I final report using the supplied FAST report
+  template. It covers the platform and the two FYP-I use cases (cigarette smoking and
+  fire/smoke); the remaining three are reported as FYP-II work.
 
 The documents are dated 2 December 2026 and identify Dr Usama Antuley as supervisor.
 The co-supervisor field is blank. The official project code and formal sign-off remain pending.
 Obtain the required signature before submission.
-In Word, select all and update fields (`Ctrl+A`, `F9`) before exporting the final PDF.
+
+The final report's table of contents, list of figures and list of tables are written with
+page numbers computed from a LibreOffice render, so they display in any reader. If the
+document is edited, regenerate it with `python tools/build_fyp1_report.py`; LibreOffice must
+be installed for the page-number pass. The footer page fields update automatically in Word.
 
 The SRS quality targets are acceptance criteria; they do not assert that real-data model
 quality, target-hardware throughput or a site installation has been verified. The proposal
