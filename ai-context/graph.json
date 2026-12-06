@@ -199,7 +199,8 @@
       "type": "index",
       "status": "implemented",
       "links": [
-        "architecture"
+        "architecture",
+        "system_quick_guide"
       ],
       "path": "INDEX.md"
     },
@@ -609,6 +610,20 @@
       "path": "nodes/schema.md"
     },
     {
+      "id": "system_quick_guide",
+      "type": "documentation",
+      "status": "implemented",
+      "links": [
+        "architecture",
+        "api",
+        "schema",
+        "capture",
+        "worker",
+        "video_testing"
+      ],
+      "path": "nodes/system_quick_guide.md"
+    },
+    {
       "id": "training",
       "type": "pipeline",
       "status": "implemented",
@@ -924,6 +939,10 @@
     {
       "from": "index",
       "to": "architecture"
+    },
+    {
+      "from": "index",
+      "to": "system_quick_guide"
     },
     {
       "from": "api",
@@ -1488,6 +1507,30 @@
     {
       "from": "schema",
       "to": "quality"
+    },
+    {
+      "from": "system_quick_guide",
+      "to": "architecture"
+    },
+    {
+      "from": "system_quick_guide",
+      "to": "api"
+    },
+    {
+      "from": "system_quick_guide",
+      "to": "schema"
+    },
+    {
+      "from": "system_quick_guide",
+      "to": "capture"
+    },
+    {
+      "from": "system_quick_guide",
+      "to": "worker"
+    },
+    {
+      "from": "system_quick_guide",
+      "to": "video_testing"
     },
     {
       "from": "training",
