@@ -10,17 +10,17 @@ Each use case has its own model adapter. The runtime can select a model version 
 
 ## 2. API map
 
-| API group | Used for | Main result |
+| API group | What it does | Why it is needed |
 |---|---|---|
-| `/api/v1/auth/*` | Login, logout, and current-user checks | Authenticated browser session |
-| `/api/v1/uploads` | Submit an image or recording for testing | Creates a queued processing job |
-| `/api/v1/jobs`, `/api/v1/jobs/{id}` | List jobs and read progress/state | Durable job history and status |
-| `/api/v1/jobs/{id}/cancel` | Stop queued or running work | Cancellation request/state |
-| `/api/v1/jobs/{id}/video` | Play or seek the uploaded recording | Authenticated media stream |
-| `/api/v1/jobs/{id}/results` and `/predictions` | Read timeline frames, incidents, and metrics | Incremental test results; metrics only when compatible ground truth exists |
-| `/api/v1/sources/*` | Configure locations/sources and start/stop live capture | Source health and accepted browser frames |
-| `/api/v1/incidents/*`, `/api/v1/evidence/*` | Review production incidents and evidence | Filtered incidents, media, and review decisions |
-| `/api/v1/models/*`, `/api/v1/health/*` | Inspect model readiness and service health | Active/available versions and readiness diagnostics |
+| `/api/v1/auth/*` | Logs a reviewer in, logs out, and returns the current user. | Protects uploads, incidents, and evidence and ties actions to a user. |
+| `/api/v1/uploads` | Validates and stores an image/video, then creates a job with selected models and settings. | Keeps long decoding/inference out of the HTTP request and returns quickly. |
+| `/api/v1/jobs`, `/api/v1/jobs/{id}` | Lists jobs and returns state, progress, errors, and processing details. | Preserves history across refreshes/restarts and gives the dashboard one status source. |
+| `/api/v1/jobs/{id}/cancel` | Requests cancellation and records the cancelled state. | Stops long tests safely without stopping the whole backend. |
+| `/api/v1/jobs/{id}/video` | Streams the original upload with authenticated seeking. | Lets reviewers compare an alert with the exact source frame. |
+| `/api/v1/jobs/{id}/results` and `/predictions` | Returns frame results, incidents, unknown periods, and optional metrics. | Supports incremental timelines; metrics appear only with compatible ground truth. |
+| `/api/v1/sources/*` | Configures sources, starts/stops capture, and accepts ordered browser frames. | Stores camera identity, enabled models, sequence state, and health. |
+| `/api/v1/incidents/*`, `/api/v1/evidence/*` | Filters incidents, serves evidence, and records review decisions. | Separates detector output from human confirmation and preserves an audit trail. |
+| `/api/v1/models/*`, `/api/v1/health/*` | Reports model readiness, liveness, and worker/database health. | Shows degraded/unavailable states instead of presenting them as safe results. |
 
 ## 3. How a clip reaches a model
 
@@ -46,20 +46,20 @@ The current deployment uses one inference worker to serialize GPU/CPU-heavy work
 
 ## 6. Database tables
 
-| Table | Purpose |
-|---|---|
-| `users` | Reviewer identity, Supabase subject, role, and active status |
-| `auth_sessions` | Server-side session tokens and expiry |
-| `locations` | Site name, timezone, and safety policies |
-| `sources` | Webcam/USB/RTSP/upload configuration, enabled models, and health |
-| `processing_jobs` | Uploaded/live work state, media path, snapshot, lease, progress, and cancellation |
-| `job_frames` | Per-timestamp predictions and unknown states for a test timeline |
-| `frame_packets` | Ordered browser-camera frames waiting for processing |
-| `model_versions` | Model-card/artifact hashes and quality/activation metadata |
-| `incidents` | Deduplicated alert interval, type, score, uncertainty, and review status |
-| `incident_predictions` | Which model versions contributed to an incident and how |
-| `evidence` | Authenticated frame/clip path, checksum, and readiness/error state |
-| `incident_reviews` | Reviewer decision, notes, and review history |
+| Table | What it stores | Why it is needed |
+|---|---|---|
+| `users` | Reviewer identity, Supabase subject, role, and active status. | Provides local permissions and review ownership. |
+| `auth_sessions` | Server-side tokens and expiry. | Supports logout, expiry, and revocation without exposing tokens to every handler. |
+| `locations` | Site name, timezone, and policies. | Allows location-specific safety rules and correct timestamp display. |
+| `sources` | Input configuration, enabled models, sequence state, and health. | Remembers how a source runs and exposes dropped/disconnected capture. |
+| `processing_jobs` | Media, state, snapshot, lease, progress, errors, and cancellation. | Provides durable ownership, recovery, and visible long-running status. |
+| `job_frames` | Timestamped predictions and unknown states. | Builds a seekable testing timeline and explains gaps. |
+| `frame_packets` | Ordered browser frames waiting for processing. | Detects duplicate, late, or dropped live frames. |
+| `model_versions` | Artifact/card hashes, quality, and activation metadata. | Makes each result traceable to exact weights and thresholds. |
+| `incidents` | Deduplicated alert interval, score, uncertainty, and review status. | Turns many frame alerts into one reviewable dashboard record. |
+| `incident_predictions` | Contributing model versions and decision evidence. | Explains multi-model fusion and preserves auditability. |
+| `evidence` | Frame/clip path, checksum, readiness, and errors. | Links external media safely and records storage failures. |
+| `incident_reviews` | Reviewer, decision, notes, and timestamp. | Keeps human accountability separate from the original prediction. |
 
 Supporting tables (`login_attempts`, `system_state`, and `runtime_snapshots`) handle rate limits, health/heartbeats, and recoverable temporal state.
 

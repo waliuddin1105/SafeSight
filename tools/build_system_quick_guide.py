@@ -111,17 +111,17 @@ def build() -> None:
     document.add_paragraph("Each use case has its own model adapter. Runtime model selection is configuration-driven, so changing a model version does not require pipeline code changes.")
 
     document.add_heading("2. API map", level=1)
-    add_table(document, ["API group", "Used for", "Main result"], [
-        ["/api/v1/auth/*", "Login, logout, current user", "Authenticated browser session"],
-        ["/api/v1/uploads", "Submit image or recording", "Creates a queued processing job"],
-        ["/api/v1/jobs, /jobs/{id}", "List jobs and read state", "Durable history and progress"],
-        ["/jobs/{id}/cancel", "Stop queued/running work", "Cancellation request/state"],
-        ["/jobs/{id}/video", "Play or seek upload", "Authenticated media stream"],
-        ["/jobs/{id}/results, /predictions", "Read timeline and results", "Frames, incidents, and optional metrics"],
-        ["/api/v1/sources/*", "Configure/start/stop sources", "Source health and browser frames"],
-        ["/api/v1/incidents/*, /evidence/*", "Review alerts and media", "Filtered incidents and review decisions"],
-        ["/api/v1/models/*, /health/*", "Readiness and diagnostics", "Model/service health"],
-    ], [1.7, 2.15, 2.55])
+    add_table(document, ["API group", "What it does", "Why it is needed"], [
+        ["/api/v1/auth/*", "Logs a reviewer in, logs out, and returns the current user.", "Protects uploads, incidents, and evidence and ties actions to a user."],
+        ["/api/v1/uploads", "Validates and stores an image/video, then creates a job with selected models and settings.", "Keeps long decoding/inference out of the HTTP request and returns quickly."],
+        ["/api/v1/jobs, /jobs/{id}", "Lists jobs and returns state, progress, errors, and processing details.", "Preserves history across refreshes/restarts and gives the dashboard one status source."],
+        ["/jobs/{id}/cancel", "Requests cancellation and records the cancelled state.", "Stops long tests safely without stopping the whole backend."],
+        ["/jobs/{id}/video", "Streams the original upload with authenticated seeking.", "Lets reviewers compare an alert with the exact source frame."],
+        ["/jobs/{id}/results, /predictions", "Returns frame results, incidents, unknown periods, and optional metrics.", "Supports incremental timelines; metrics appear only with compatible ground truth."],
+        ["/api/v1/sources/*", "Configures sources, starts/stops capture, and accepts ordered browser frames.", "Stores camera identity, enabled models, sequence state, and health."],
+        ["/api/v1/incidents/*, /evidence/*", "Filters incidents, serves evidence, and records review decisions.", "Separates detector output from human confirmation and preserves an audit trail."],
+        ["/api/v1/models/*, /health/*", "Reports model readiness, liveness, and worker/database health.", "Shows degraded/unavailable states instead of presenting them as safe results."],
+    ], [1.45, 2.35, 2.60])
 
     document.add_heading("3. How a clip reaches a model", level=1)
     steps = [
@@ -145,20 +145,20 @@ def build() -> None:
     document.add_paragraph("The current deployment uses one inference worker to serialize GPU/CPU-heavy work, prevent duplicate processing, and keep lease/idempotency behavior simple. PostgreSQL records the job lease and progress. Multiple workers can be added later with explicit capacity and model-ownership coordination.")
 
     document.add_heading("6. Database tables", level=1)
-    add_table(document, ["Table", "Purpose"], [
-        ["users", "Reviewer identity, Supabase subject, role, active status"],
-        ["auth_sessions", "Server-side session tokens and expiry"],
-        ["locations", "Site name, timezone, safety policies"],
-        ["sources", "Input configuration, enabled models, health"],
-        ["processing_jobs", "Media path, state, snapshot, lease, progress, cancellation"],
-        ["job_frames", "Per-timestamp predictions and unknown states for a test timeline"],
-        ["frame_packets", "Ordered browser-camera frames waiting for processing"],
-        ["model_versions", "Model-card/artifact hashes and quality metadata"],
-        ["incidents", "Deduplicated alert interval, score, uncertainty, review status"],
-        ["incident_predictions", "Model versions and evidence contributing to an incident"],
-        ["evidence", "Frame/clip path, checksum, readiness/error state"],
-        ["incident_reviews", "Reviewer decision, notes, and history"],
-    ], [1.55, 4.85])
+    add_table(document, ["Table", "What it stores", "Why it is needed"], [
+        ["users", "Reviewer identity, Supabase subject, role, active status.", "Provides local permissions and review ownership."],
+        ["auth_sessions", "Server-side tokens and expiry.", "Supports logout, expiry, and revocation without exposing tokens to every handler."],
+        ["locations", "Site name, timezone, and policies.", "Allows location-specific safety rules and correct timestamp display."],
+        ["sources", "Input configuration, enabled models, sequence state, and health.", "Remembers how a source runs and exposes dropped/disconnected capture."],
+        ["processing_jobs", "Media, state, snapshot, lease, progress, errors, and cancellation.", "Provides durable ownership, recovery, and visible long-running status."],
+        ["job_frames", "Timestamped predictions and unknown states.", "Builds a seekable testing timeline and explains gaps."],
+        ["frame_packets", "Ordered browser frames waiting for processing.", "Detects duplicate, late, or dropped live frames."],
+        ["model_versions", "Artifact/card hashes, quality, and activation metadata.", "Makes each result traceable to exact weights and thresholds."],
+        ["incidents", "Deduplicated alert interval, score, uncertainty, and review status.", "Turns many frame alerts into one reviewable dashboard record."],
+        ["incident_predictions", "Contributing model versions and decision evidence.", "Explains multi-model fusion and preserves auditability."],
+        ["evidence", "Frame/clip path, checksum, readiness, and errors.", "Links external media safely and records storage failures."],
+        ["incident_reviews", "Reviewer, decision, notes, and timestamp.", "Keeps human accountability separate from the original prediction."],
+    ], [1.25, 2.55, 2.60])
     document.add_paragraph("Supporting tables: login_attempts (rate limits), system_state (health/heartbeats), and runtime_snapshots (recoverable temporal state).")
 
     document.add_heading("7. One request lifecycle", level=1)
