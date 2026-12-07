@@ -2,7 +2,7 @@
 id: video_testing
 type: feature
 status: implemented
-links: [dashboard, api, worker, quality, adr-0010]
+links: [dashboard, api, worker, quality, adr-0010, adr-0018]
 ---
 # Video, webcam and image testing workspace
 
@@ -18,7 +18,7 @@ so they do not hide the detected region; labels for large edge-touching regions 
 frame. A resize-aware collision layout measures the player, reserves each badge footprint and
 uses the nearest free position above, below or beside its box. Colors are stable by class and the
 HTML overlay keeps text readable without stretching across video aspect ratios. Reloading the
-page retains job history.
+page retains job history. The selected job ID can be kept in the `/testing?job=` URL.
 
 Normal overlays apply the model card's display floor (default 0.10). Reviewers can explicitly
 show retained low-confidence candidates down to the inference floor without changing fusion,

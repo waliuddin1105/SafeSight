@@ -8,9 +8,9 @@ Run `python -m safesight.notifier` alongside the API and worker, or use Compose.
 
 An external uptime monitor should check API/database/notifier reachability because no database-backed service can send an outage alert while PostgreSQL itself is unreachable.
 
-The dashboard inbox shows an unread count, a persisted sound toggle, a critical
-acknowledgement banner, and per-alert read actions. The empty view is green only while
-the existing overview polling reports a live worker; stale or offline status shows a
-warning. Incident details provide evidence thumbnails and evaluation labels. The alert
+The `/alerts` inbox shows an unread count, a persisted sound toggle, a critical
+acknowledgement banner, and per-alert read actions. One shell-level poll supplies the
+inbox and global bell; `/models` provides the worker status. The empty view is green only
+while monitoring is live; stale or offline status shows a warning. Incident details provide evidence thumbnails and evaluation labels. The alert
 list response does not currently include per-alert email delivery status, so the inbox
 can show a delivery-failure label only when that detail is present in an alert payload.

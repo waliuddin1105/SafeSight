@@ -205,6 +205,18 @@
       "path": "decisions/0017-alert-delivery.md"
     },
     {
+      "id": "adr-0018",
+      "type": "decision",
+      "status": "accepted",
+      "links": [
+        "dashboard",
+        "video_testing",
+        "alerts",
+        "architecture"
+      ],
+      "path": "decisions/0018-routed-frontend-pages.md"
+    },
+    {
       "id": "index",
       "type": "index",
       "status": "implemented",
@@ -224,7 +236,9 @@
         "schema",
         "worker",
         "evidence",
-        "adr-0017"
+        "dashboard",
+        "adr-0017",
+        "adr-0018"
       ],
       "path": "nodes/alerts.md"
     },
@@ -349,7 +363,8 @@
         "video_testing",
         "adr-0007",
         "architecture",
-        "quality"
+        "quality",
+        "adr-0018"
       ],
       "path": "nodes/dashboard.md"
     },
@@ -684,7 +699,8 @@
         "api",
         "worker",
         "quality",
-        "adr-0010"
+        "adr-0010",
+        "adr-0018"
       ],
       "path": "nodes/video_testing.md"
     },
@@ -970,6 +986,22 @@
       "to": "architecture"
     },
     {
+      "from": "adr-0018",
+      "to": "dashboard"
+    },
+    {
+      "from": "adr-0018",
+      "to": "video_testing"
+    },
+    {
+      "from": "adr-0018",
+      "to": "alerts"
+    },
+    {
+      "from": "adr-0018",
+      "to": "architecture"
+    },
+    {
       "from": "index",
       "to": "architecture"
     },
@@ -999,7 +1031,15 @@
     },
     {
       "from": "alerts",
+      "to": "dashboard"
+    },
+    {
+      "from": "alerts",
       "to": "adr-0017"
+    },
+    {
+      "from": "alerts",
+      "to": "adr-0018"
     },
     {
       "from": "api",
@@ -1244,6 +1284,10 @@
     {
       "from": "dashboard",
       "to": "quality"
+    },
+    {
+      "from": "dashboard",
+      "to": "adr-0018"
     },
     {
       "from": "dataset_body_state",
@@ -1656,6 +1700,10 @@
     {
       "from": "video_testing",
       "to": "adr-0010"
+    },
+    {
+      "from": "video_testing",
+      "to": "adr-0018"
     },
     {
       "from": "worker",
