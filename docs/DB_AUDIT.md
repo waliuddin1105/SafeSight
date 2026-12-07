@@ -28,13 +28,13 @@ Counts below are live counts for tables present; `—` means absent. `I/S/X` den
 | `alerts` | Operational incident/outage alerts and acknowledgement | `safesight/alerts.py`, notifier, incident review/ack routes | `routes/alerts.py`, notifier | `/alerts`, `/alerts/unread-count`; `Alerts.tsx` uses `/alerts` | 0; 0/0/0 | → `incidents`, `locations`, `sources`, `users`; ← `alert_reads`, `alert_deliveries` | **KEEP** | Migration `0005` is applied and the worker, notifier, and UI use this table. Incident JSON cannot represent independent outage alerts, acknowledgement and per-user reads (`docs/ALERTS.md`). |
 | `alert_reads` | Per-user read timestamp | `routes/alerts.py` | `routes/alerts.py` | `/alerts`, `/alerts/unread-count`, `/alerts/{id}/read`; `Alerts.tsx` uses list/read | 0; 0/0/0 | → `alerts`, `users`; ← none | **KEEP** | One `alerts.read_at` would make one admin's read clear everyone's notification. An alert JSON map would lose indexed per-user unread queries. |
 | `alert_deliveries` | Recipient snapshot, retry state, provider response, report mail | `safesight/alerts.py`, notifier | Same, `/alerts/report-status` | Admin status endpoint exists; **no frontend caller** | 0; 0/0/0 | → `alerts` (nullable); ← `daily_reports` | **KEEP** | Durable per-recipient outbox and retries cannot safely live in an incident/alert JSON field; it also carries standalone daily email (`docs/ALERTS.md`). |
-| `daily_reports` | Location/day/recipient uniqueness and link to email delivery | Notifier | Notifier; `routes/alerts.py` | `/alerts/report-status` admin endpoint; **no frontend caller** | 0; 0/0/0 | → `locations`, `alert_deliveries`; ← none | **KEEP, PLANNED** | The table is now present and required for idempotent end-of-day email scheduling. It is not dead weight merely because the first report has not been generated. A future merge remains optional and requires approval. |
+| `daily_reports` | Location/day/recipient uniqueness and link to email delivery | Notifier | Notifier; `routes/alerts.py` | `/alerts/report-status` admin endpoint; **no frontend caller** | 0; 0/0/0 | → `locations`, `alert_deliveries`; ← none | **KEEP, PLANNED** | Keep as its own table for idempotent end-of-day email scheduling and report history. It is not dead weight merely because the first report has not been generated. No merge is proposed. |
 
 The `/alerts/unread-count` and `/alerts/report-status` routes are implemented but have no frontend caller. This is a UI integration gap, not proof the underlying tables are unnecessary. `alembic_version` is Alembic's bookkeeping table, not an application table; retain it.
 
-## Proposed reduced schema
+## Proposed final schema
 
-**18 application tables** after merging `daily_reports` into `alert_deliveries`. No other removal is supported by the evidence. In particular, zero-row queue/cache tables have active code paths and historical inserts.
+**19 application tables.** No table removals or merges are proposed. Zero-row queue/cache/alert tables have active code paths or are required by the approved alert and reporting plan.
 
 ```mermaid
 erDiagram
@@ -54,28 +54,19 @@ erDiagram
   incidents ||--o{ alerts : triggers
   alerts ||--o{ alert_reads : seen_by
   alerts ||--o{ alert_deliveries : emailed_by
-  locations ||--o{ alert_deliveries : daily_report_for
+  locations ||--o{ daily_reports : reports
+  daily_reports }o--|| alert_deliveries : delivered_by
 ```
 
 Standalone support tables: `login_attempts` (rate limits), `system_state` (heartbeats), `runtime_snapshots` (worker recovery). Outage alerts can exist without an incident; daily-report deliveries can exist without an alert.
-
-## Risks of the one proposed merge
-
-- **Migration order:** live is `0004`; `0005` must be applied and checked before a new merge migration. The current worker's alert insert can fail until then. Back up first and coordinate worker/notifier/API deployment.
-- **Uniqueness:** preserve `(location_id, local_date, recipient)` independently of normal delivery keys; use a partial unique index limited to report deliveries or a separate report type discriminator.
-- **Data preservation:** copy every `daily_reports` row's location/date/timezone onto its referenced delivery. Fail migration if a referenced delivery is missing, rather than guessing. Preserve `delivery_id` externally if any consumer relies on it; current code only uses the admin status route.
-- **Downgrade:** recreate and repopulate `daily_reports` from report deliveries before removing new columns/indexes; a delivery without the required report fields must produce a visible downgrade error.
-- **Deployment compatibility:** roll out readers/writers together or use an expand-and-contract sequence; older notifier code writes the removed table. Keep alerts, delivery history, evidence and reviews intact.
 
 ## Proposed Phase 2 sequence (requires explicit `APPROVED`)
 
 1. Stop writers briefly or use a compatible deployment window. Document and run a backup outside this audit: PowerShell `pg_dump --format=custom --no-owner --no-acl --file=safesight-before-db-change.dump $env:DATABASE_URL` (with the authenticated URL loaded into the process environment; use a URL accepted by `pg_dump` and protect the dump). Confirm backup can be listed/restored. Do not print credentials.
 2. Apply and verify existing `0005` on a fresh database and, after backup, production. Fix any migration/model mismatch before refactoring. Verify incident creation and alert endpoints.
-3. Add `0006` as an **expand** migration: delivery report fields, check/type marker, partial uniqueness; copy existing report rows with counts and FK checks. Update notifier and admin status API to use `alert_deliveries` while preserving compatibility during rollout.
-4. Add a separate **contract** migration only after all running services use the new shape: remove `daily_reports`. Its downgrade recreates and repopulates the table. Update ORM, OpenAPI, fixtures/tests, documentation, AI-context and an ADR specifically for the merge.
-5. Run full tests, e2e smoke, and migrate up → down → up on a fresh PostgreSQL database. Compare report rows and delivery states before/after; verify live counts, FK/indexes and admin status output. Keep a rollback deployment of the older code until the transition is verified.
+3. Keep `daily_reports` as an independent table. Add only any future indexes or report fields required by the reporting feature; do not merge or remove it.
+4. Run full tests, e2e smoke, and migrate up → down → up on a fresh PostgreSQL database. Verify report rows, delivery states, FK/indexes and admin status output.
 
 ## Questions before Phase 2
 
-1. Do you want to keep a separate `daily_reports` row as an immutable report-generation audit record, even when an email fails or is retried? If yes, **KEEP, PLANNED** replaces the proposed merge and the final count remains 19. The current code stores only a delivery link, so the merge is my recommendation.
-2. Is the existing Supabase database with 72 incidents and 2,727 job frames the one to preserve during Phase 2? The migration plan assumes **yes**.
+1. Is the existing Supabase database with 72 incidents and 2,727 job frames the one to preserve during Phase 2? The migration plan assumes **yes**.
