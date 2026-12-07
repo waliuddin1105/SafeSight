@@ -17,6 +17,7 @@ import {
   Video,
 } from "lucide-react";
 import { api } from "./api";
+import { useSearchParams } from "react-router";
 import type { CaptureController } from "./capture";
 import { date, localTimeToIso } from "./time";
 import {
@@ -238,6 +239,7 @@ export function TestingWorkspace({
   models: Record<string, ModelStatus>;
   capture: CaptureController;
 }) {
+  const [search, setSearch] = useSearchParams();
   const [mode, setMode] = useState<TestMode>("video"),
     [jobs, setJobs] = useState<Job[]>([]),
     [job, setJob] = useState<Job | null>(null),
@@ -248,6 +250,9 @@ export function TestingWorkspace({
     [evaluation, setEvaluation] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
+    [versionsLoading, setVersionsLoading] = useState(true),
+    [jobsLoading, setJobsLoading] = useState(true),
+    [retry, setRetry] = useState(0),
     [frames, setFrames] = useState<JobFrame[]>([]),
     [alerts, setAlerts] = useState<Incident[]>([]),
     [position, setPosition] = useState(0),
@@ -276,6 +281,22 @@ export function TestingWorkspace({
   const requiresEvaluation = chosenVersions.some(
     (version) => version.synthetic || version.quality.status !== "PASS",
   );
+  const requestedJob = search.get("job");
+  useEffect(() => {
+    if (!requestedJob || job?.id === requestedJob) return;
+    const controller = new AbortController();
+    api<Job>(`/jobs/${requestedJob}`, { signal: controller.signal })
+      .then(item => { setJob(item); setMode(item.snapshot.media_kind === "image" ? "image" : "video"); })
+      .catch(reason => { if ((reason as Error).name !== "AbortError") setError((reason as Error).message); });
+    return () => controller.abort();
+  }, [requestedJob, job?.id]);
+  function selectJob(item: Job) {
+    setJob(item);
+    setMode(item.snapshot.media_kind === "image" ? "image" : "video");
+    const next = new URLSearchParams(search);
+    next.set("job", item.id);
+    setSearch(next);
+  }
 
   useEffect(() => {
     if (requiresEvaluation) setEvaluation(true);
@@ -294,18 +315,20 @@ export function TestingWorkspace({
   }, [availableWebcamModels.join("|")]);
   useEffect(() => {
     const controller = new AbortController();
+    setVersionsLoading(true);
     api<{ items: ModelVersion[] }>("/models/versions", {
       signal: controller.signal,
     })
-      .then((response) => setVersions(response.items))
+      .then((response) => { setVersions(response.items); setError(""); })
       .catch((reason) => {
         if (reason.name !== "AbortError") setError(reason.message);
-      });
+      }).finally(() => setVersionsLoading(false));
     return () => controller.abort();
-  }, []);
+  }, [retry]);
   useEffect(() => {
     const controller = new AbortController();
     let pending = false;
+    setJobsLoading(true);
     const poll = async () => {
       if (pending) return;
       pending = true;
@@ -314,9 +337,11 @@ export function TestingWorkspace({
           (await api<ListResponse<Job>>("/jobs", { signal: controller.signal }))
             .items,
         );
+        setJobsLoading(false);
       } catch (reason) {
         if ((reason as Error).name !== "AbortError")
           setError((reason as Error).message);
+        setJobsLoading(false);
       } finally {
         pending = false;
       }
@@ -327,7 +352,7 @@ export function TestingWorkspace({
       controller.abort();
       clearInterval(timer);
     };
-  }, []);
+  }, [retry]);
   useEffect(() => {
     if (!job?.id) return;
     const id = job.id,
@@ -403,7 +428,7 @@ export function TestingWorkspace({
         method: "POST",
         body: form,
       });
-      setJob(uploaded);
+      selectJob(uploaded);
     } catch (reason) {
       setError((reason as Error).message);
     } finally {
@@ -478,7 +503,7 @@ export function TestingWorkspace({
           </p>
         </div>
         <div className="lab-status" aria-label="Testing system status">
-          <span>{versions.length}</span>
+          <span>{versionsLoading ? "…" : versions.length}</span>
           <small>installed model versions</small>
           <span>{availableWebcamModels.length}</span>
           <small>active for live testing</small>
@@ -511,11 +536,7 @@ export function TestingWorkspace({
         })}
       </div>
 
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
+      {error && <div className="page-error" role="alert"><span>{error}</span><button type="button" onClick={() => { setError(""); setRetry(value => value + 1); }}>Retry</button></div>}
 
       {mode === "webcam" ? (
         <section
@@ -776,7 +797,8 @@ export function TestingWorkspace({
               </h2>
               <span>{jobs.length} RECENT</span>
             </div>
-            {!jobs.length && (
+            {jobsLoading && <p className="muted">Loading test history…</p>}
+            {!jobsLoading && !jobs.length && !error && (
               <p className="muted">No tests have been queued yet.</p>
             )}
             <ul className="job-history">
@@ -786,7 +808,7 @@ export function TestingWorkspace({
                     className={
                       "ghost " + (job?.id === item.id ? "selected" : "")
                     }
-                    onClick={() => setJob(item)}
+                    onClick={() => selectJob(item)}
                   >
                     <span>
                       {item.snapshot.media_kind === "image" ? (
