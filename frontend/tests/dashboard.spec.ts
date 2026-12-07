@@ -1,12 +1,13 @@
 import { test, expect } from "@playwright/test";
 test("sign in, empty register, filters and camera denial", async ({ page }) => {
   await page.goto("/");
-  await page.getByLabel("Email", { exact: true }).fill("admin@example.test");
+  await page.getByLabel("Email address", { exact: true }).fill("admin@example.test");
   await page.getByLabel("Password", { exact: true }).fill("test-password-123");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(
-    page.getByRole("heading", { name: "Incident register" }),
+    page.getByRole("heading", { name: "Safety overview" }),
   ).toBeVisible();
+  await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Incidents" }).click();
   await expect(page.getByText("No incidents in this view")).toBeVisible();
   await page
     .getByLabel("type filter", { exact: true })
@@ -23,6 +24,7 @@ test("sign in, empty register, filters and camera denial", async ({ page }) => {
     },
   });
   const source = await result.json();
+  await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Live monitoring" }).click();
   await expect(
     page
       .getByLabel("Live source")
@@ -58,12 +60,13 @@ test("successful browser capture and a fresh reconnect session", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByLabel("Email", { exact: true }).fill("admin@example.test");
+  await page.getByLabel("Email address", { exact: true }).fill("admin@example.test");
   await page.getByLabel("Password", { exact: true }).fill("test-password-123");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(
-    page.getByRole("heading", { name: "Incident register" }),
+    page.getByRole("heading", { name: "Safety overview" }),
   ).toBeVisible();
+  await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Live monitoring" }).click();
   const user = await (await page.request.get("/api/v1/auth/me")).json();
   const locations = await (await page.request.get("/api/v1/locations")).json();
   const response = await page.request.post("/api/v1/sources", {
@@ -125,7 +128,7 @@ test("review actions update the incident and show review history", async ({
     if (route.request().method() === "POST") {
       const body = route.request().postDataJSON();
       incident.review_status = body.decision;
-      incident.reviews.push({ decision: body.decision, notes: body.notes });
+      incident.reviews.push({ id: "review-1", decision: body.decision, notes: body.notes, created_at: new Date().toISOString() });
       await route.fulfill({ json: incident });
     } else {
       const detail = new URL(route.request().url()).pathname.includes(
@@ -139,17 +142,19 @@ test("review actions update the incident and show review history", async ({
     }
   });
   await page.goto("/");
-  await page.getByLabel("Email", { exact: true }).fill("admin@example.test");
+  await page.getByLabel("Email address", { exact: true }).fill("admin@example.test");
   await page.getByLabel("Password", { exact: true }).fill("test-password-123");
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.getByRole("button", { name: "Review", exact: true }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Incidents" }).click();
+  await page.getByRole("link", { name: "Review", exact: true }).click();
+  await expect(page).toHaveURL(/\/incidents\/00000000/);
   await page
     .getByLabel("Review notes")
     .fill("Reviewed explicit browser fixture");
   await page.getByRole("button", { name: "Confirm", exact: true }).click();
-  await expect(page.getByRole("dialog")).toContainText("1 recorded reviews");
-  await page.getByRole("button", { name: "Close review" }).click();
+  await expect(page.getByRole("heading", { name: "Review history" })).toBeVisible();
+  await expect(page.getByText("Reviewed explicit browser fixture")).toBeVisible();
+  await page.getByRole("link", { name: "Back to incidents" }).click();
   await expect(
     page.getByRole("table").getByText("confirmed", { exact: true }),
   ).toBeVisible();
@@ -159,12 +164,13 @@ test("uploaded footage uses selected models and exposes playback results", async
   page,
 }) => {
   await page.goto("/");
-  await page.getByLabel("Email", { exact: true }).fill("admin@example.test");
+  await page.getByLabel("Email address", { exact: true }).fill("admin@example.test");
   await page.getByLabel("Password", { exact: true }).fill("test-password-123");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Incident register" }),
+    page.getByRole("heading", { name: "Safety overview" }),
   ).toBeVisible();
+  await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Testing lab" }).click();
   const auth = await (await page.request.get("/api/v1/auth/me")).json();
   const locations = await (await page.request.get("/api/v1/locations")).json();
   const response = await page.request.post("/api/v1/sources", {

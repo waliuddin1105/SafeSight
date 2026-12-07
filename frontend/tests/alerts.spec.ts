@@ -18,7 +18,10 @@ async function setup(page: Page, alerts: unknown[] | "error" | "loading", worker
   await page.route("**/api/v1/**", async route => {
     const path = new URL(route.request().url()).pathname;
     if (path.endsWith("/auth/me")) return route.fulfill({ json: { user: { id: "u-1", username: "Reviewer", role: "admin", active: true }, csrf_token: "test", timezone: "Asia/Karachi" } });
-    if (path.endsWith("/overview")) return route.fulfill({ json: { sources: [{ id: "src-1", name: "North camera", location_id: "loc-1", kind: "browser", enabled_models: [], active: true, generation: 0, last_sequence: 0, health: {} }], locations: [{ id: "loc-1", name: "Workshop", timezone: "Asia/Karachi" }], models: { items: {}, worker_alive: worker }, incidents: { items: [], total: 0, page: 1 } } });
+    if (path.endsWith("/models")) return route.fulfill({ json: { items: { fire_smoke: { ready: true } }, worker_alive: worker } });
+    if (path.endsWith("/sources")) return route.fulfill({ json: { items: [{ id: "src-1", name: "North camera", location_id: "loc-1", kind: "browser", enabled_models: [], active: true, generation: 0, last_sequence: 0, health: {} }] } });
+    if (path.endsWith("/locations")) return route.fulfill({ json: { items: [{ id: "loc-1", name: "Workshop", timezone: "Asia/Karachi" }] } });
+    if (path.endsWith("/alerts/unread-count")) return route.fulfill({ json: { count: Array.isArray(current) ? current.filter(item => !(item as { read: boolean }).read).length : 0 } });
     if (path.endsWith("/alerts")) {
       if (current === "loading") return new Promise(() => {});
       if (current === "error") return route.fulfill({ status: 503, json: { error: { message: "Alert service unavailable" } } });
@@ -35,7 +38,7 @@ async function shot(page: Page, name: string) { await page.locator(".alert-cente
 
 test("empty, loading, error and disconnected states", async ({ page }) => {
   const fixture = await setup(page, "loading");
-  await page.goto("/");
+  await page.goto("/alerts");
   await expect(page.getByLabel("Loading alerts")).toBeVisible();
   await shot(page, "loading");
   fixture.setAlerts("error");
@@ -46,13 +49,13 @@ test("empty, loading, error and disconnected states", async ({ page }) => {
   fixture.setAlerts([]);
   await page.getByRole("button", { name: "Retry" }).click();
   await expect(page.getByText("No active alerts")).toBeVisible();
-  await expect(page.getByLabel("0 unread alerts")).toBeVisible();
+  await expect(page.locator(".alert-center").getByLabel("0 unread alerts")).toBeVisible();
   await shot(page, "empty");
 });
 
 test("critical, mixed list, sound persistence and one beep per new critical ID", async ({ page }) => {
   const fixture = await setup(page, []);
-  await page.goto("/");
+  await page.goto("/alerts");
   await expect(page.getByText("No active alerts")).toBeVisible();
   const sound = page.getByRole("button", { name: "Sound alerts: Off" });
   await sound.click();
@@ -62,7 +65,7 @@ test("critical, mixed list, sound persistence and one beep per new critical ID",
   fixture.setAlerts([critical]);
   await page.waitForTimeout(5200);
   await expect(page.getByText("Critical alert needs acknowledgement")).toBeVisible();
-  await expect(page.getByLabel("1 unread alerts")).toBeVisible();
+  await expect(page.locator(".alert-center").getByLabel("1 unread alerts")).toBeVisible();
   expect(await page.evaluate(() => (window as unknown as { __beeps: number }).__beeps)).toBe(2);
   await shot(page, "critical");
   fixture.setAlerts([warning, critical]);
@@ -72,14 +75,15 @@ test("critical, mixed list, sound persistence and one beep per new critical ID",
   await expect(page.getByText("Uncertain").first()).toBeVisible();
   await shot(page, "mixed");
   await page.getByRole("button", { name: "Open incident" }).first().click();
-  await expect(page.getByRole("dialog", { name: "Incident review" })).toBeVisible();
-  await page.reload();
+  await expect(page).toHaveURL(/\/incidents\/incident-fire/);
+  await expect(page.getByRole("heading", { name: "Fire & smoke" })).toBeVisible();
+  await page.goto("/alerts");
   await expect(page.getByRole("button", { name: "Sound alerts: On" })).toBeVisible();
 });
 
 test("worker outage never looks like a healthy empty inbox", async ({ page }) => {
   await setup(page, [], false);
-  await page.goto("/");
+  await page.goto("/alerts");
   await expect(page.getByText("Monitoring status needs attention")).toBeVisible();
   await expect(page.getByText("No active alerts")).toHaveCount(0);
 });
@@ -87,7 +91,7 @@ test("worker outage never looks like a healthy empty inbox", async ({ page }) =>
 test("alert controls and rows fit a phone viewport", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 780 });
   await setup(page, [critical]);
-  await page.goto("/");
+  await page.goto("/alerts");
   await expect(page.getByRole("button", { name: "Sound alerts: Off" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Open incident" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
