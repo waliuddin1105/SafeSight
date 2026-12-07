@@ -21,6 +21,8 @@ export function Incidents({
   zone,
   refresh,
   onError,
+  openIncidentId,
+  onOpenedIncident,
 }: {
   items: Incident[];
   locations: Location[];
@@ -32,6 +34,8 @@ export function Incidents({
   zone: string;
   refresh: () => Promise<void>;
   onError: (message: string) => void;
+  openIncidentId?: string | null;
+  onOpenedIncident?: () => void;
 }) {
   const [selected, setSelected] = useState<Incident | null>(null),
     [notes, setNotes] = useState("");
@@ -74,6 +78,10 @@ export function Incidents({
       onError((e as Error).message);
     }
   }
+  useEffect(() => {
+    if (!openIncidentId) return;
+    void open(openIncidentId).finally(() => onOpenedIncident?.());
+  }, [openIncidentId]);
   async function review(decision: string) {
     if (!selected) return;
     try {

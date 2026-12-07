@@ -39,7 +39,9 @@ function App() {
     [items, setItems] = useState<Incident[]>([]),
     [total, setTotal] = useState(0),
     [page, setPage] = useState(1),
-    [worker, setWorker] = useState(false);
+    [worker, setWorker] = useState<boolean | null>(null),
+    [lastOverviewChecked, setLastOverviewChecked] = useState<number | null>(null),
+    [openIncidentId, setOpenIncidentId] = useState<string | null>(null);
   const [filters, setFilters] = useState<Filters>({
     type: "",
     location: "",
@@ -92,6 +94,7 @@ function App() {
     setLocations(response.locations);
     setModels(response.models.items);
     setWorker(response.models.worker_alive);
+    setLastOverviewChecked(Date.now());
     setItems(response.incidents.items);
     setTotal(response.incidents.total);
   }, [page, filters, zone]);
@@ -222,7 +225,7 @@ function App() {
           </span>
           <span>{zone}</span>
         </header>
-        {view === "overview" && <Alerts onError={setError} />}
+        {view === "overview" && <Alerts monitoring={worker} lastChecked={lastOverviewChecked} locations={locations} sources={sources} zone={zone} onOpenIncident={setOpenIncidentId} />}
         {view === "overview" ? (
           <>
             <section className="intro">
@@ -251,7 +254,7 @@ function App() {
                 </button>
               </div>
             )}
-            {!worker && (
+            {worker === false && (
               <p className="error" role="status">
                 Inference worker is offline. Captured frames cannot be analyzed
                 until it reconnects.
@@ -286,6 +289,8 @@ function App() {
               ))}
             </section>
             <Incidents
+              openIncidentId={openIncidentId}
+              onOpenedIncident={() => setOpenIncidentId(null)}
               items={items}
               locations={locations}
               total={total}
