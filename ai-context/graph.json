@@ -195,6 +195,16 @@
       "path": "decisions/0016-explicit-imported-detector-class-maps.md"
     },
     {
+      "id": "adr-0017",
+      "type": "decision",
+      "status": "accepted",
+      "links": [
+        "alerts",
+        "architecture"
+      ],
+      "path": "decisions/0017-alert-delivery.md"
+    },
+    {
       "id": "index",
       "type": "index",
       "status": "implemented",
@@ -203,6 +213,20 @@
         "system_quick_guide"
       ],
       "path": "INDEX.md"
+    },
+    {
+      "id": "alerts",
+      "type": "component",
+      "status": "implemented",
+      "links": [
+        "architecture",
+        "api",
+        "schema",
+        "worker",
+        "evidence",
+        "adr-0017"
+      ],
+      "path": "nodes/alerts.md"
     },
     {
       "id": "api",
@@ -250,7 +274,8 @@
         "preprocessing",
         "release_checks",
         "adr-0003",
-        "fyp1_documents"
+        "fyp1_documents",
+        "alerts"
       ],
       "path": "nodes/architecture.md"
     },
@@ -937,12 +962,44 @@
       "to": "quality"
     },
     {
+      "from": "adr-0017",
+      "to": "alerts"
+    },
+    {
+      "from": "adr-0017",
+      "to": "architecture"
+    },
+    {
       "from": "index",
       "to": "architecture"
     },
     {
       "from": "index",
       "to": "system_quick_guide"
+    },
+    {
+      "from": "alerts",
+      "to": "architecture"
+    },
+    {
+      "from": "alerts",
+      "to": "api"
+    },
+    {
+      "from": "alerts",
+      "to": "schema"
+    },
+    {
+      "from": "alerts",
+      "to": "worker"
+    },
+    {
+      "from": "alerts",
+      "to": "evidence"
+    },
+    {
+      "from": "alerts",
+      "to": "adr-0017"
     },
     {
       "from": "api",
@@ -1079,6 +1136,10 @@
     {
       "from": "architecture",
       "to": "fyp1_documents"
+    },
+    {
+      "from": "architecture",
+      "to": "alerts"
     },
     {
       "from": "artifacts",

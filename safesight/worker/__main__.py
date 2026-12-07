@@ -325,6 +325,11 @@ class Worker:
                 if row:
                     row.end_offset, row.score = alert.end, max(row.score, candidate.score)
                     row.end_at = captured_at
+                    from safesight.alerts import create_incident_alert
+
+                    state = self.engines[key].temporal.states.get((candidate.slug, candidate.subtype, candidate.track_id))
+                    sustained = bool(state and sum(positive for _, positive in state.observations) >= 3)
+                    create_incident_alert(db, row, sustained)
                     continue
                 adapter = self.registry.adapters[candidate.slug]
                 row = Incident(
@@ -366,6 +371,11 @@ class Worker:
                 clip = Evidence(incident_id=row.id, kind="clip", state="pending")
                 db.add(clip)
                 db.flush()
+                from safesight.alerts import create_incident_alert
+
+                state = self.engines[key].temporal.states.get((candidate.slug, candidate.subtype, candidate.track_id))
+                sustained = bool(state and sum(positive for _, positive in state.observations) >= 3)
+                create_incident_alert(db, row, sustained)
                 self.pending[clip.id] = (
                     key,
                     alert.start

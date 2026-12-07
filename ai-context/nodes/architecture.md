@@ -32,6 +32,7 @@ links:
 - release_checks
 - adr-0003
 - fyp1_documents
+- alerts
 ---
 # Architecture
 
