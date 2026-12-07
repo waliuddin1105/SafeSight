@@ -12,6 +12,7 @@ import { api, setCsrf } from "./api";
 import { Authentication } from "./Authentication";
 import { useCapture } from "./capture";
 import { Incidents, type Filters } from "./Incidents";
+import { Alerts } from "./Alerts";
 import { TestingWorkspace } from "./TestingWorkspace";
 import { WorkspaceSetup } from "./WorkspaceSetup";
 import { localTimeToIso } from "./time";
@@ -222,6 +223,7 @@ function App() {
           </span>
           <span>{zone}</span>
         </header>
+        {view === "overview" && <Alerts onError={setError} />}
         {view === "overview" ? (
           <>
             <section className="intro">

@@ -101,6 +101,11 @@ def review(incident_id):
         if not incident:
             abort(404)
         incident.review_status = data["decision"]
+        from safesight.storage.schema import Alert, utcnow
+
+        for alert in db.scalars(select(Alert).where(Alert.incident_id == incident.id, Alert.active.is_(True))):
+            alert.active = False
+            alert.resolved_at = utcnow()
         db.add(
             Review(
                 incident_id=incident.id,

@@ -15,7 +15,7 @@ from safesight.storage.database import database
 
 from safesight.backend.errors import register_handlers
 from safesight.backend.cli import grant_user
-from safesight.backend.routes import auth, sources, uploads, incidents, health, frontend, overview
+from safesight.backend.routes import auth, sources, uploads, incidents, health, frontend, overview, alerts
 
 
 def create_app(overrides: dict | None = None) -> Flask:
@@ -52,6 +52,7 @@ def create_app(overrides: dict | None = None) -> Flask:
     app.register_blueprint(sources.bp)
     app.register_blueprint(uploads.bp)
     app.register_blueprint(incidents.bp)
+    app.register_blueprint(alerts.bp)
     app.register_blueprint(health.bp)
     app.register_blueprint(overview.bp)
     app.register_blueprint(frontend.bp)
