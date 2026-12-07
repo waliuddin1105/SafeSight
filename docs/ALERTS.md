@@ -7,3 +7,10 @@ Set `ALERT_EMAIL_ENABLED=true`, `ALERT_FROM_EMAIL`, `ALERT_FALLBACK_RECIPIENTS`,
 Run `python -m safesight.notifier` alongside the API and worker, or use Compose. The notifier schedules an email report per location at 23:59 local time and backfills yesterday after restart. Reports count operational incidents, review states, unresolved critical alerts, failed email deliveries, and monitoring outages. A report with outages states that coverage was incomplete. Test/evaluation incidents are excluded. The API exposes `/api/v1/alerts` and admin-only `/api/v1/alerts/report-status`.
 
 An external uptime monitor should check API/database/notifier reachability because no database-backed service can send an outage alert while PostgreSQL itself is unreachable.
+
+The dashboard inbox shows an unread count, a persisted sound toggle, a critical
+acknowledgement banner, and per-alert read actions. The empty view is green only while
+the existing overview polling reports a live worker; stale or offline status shows a
+warning. Incident details provide evidence thumbnails and evaluation labels. The alert
+list response does not currently include per-alert email delivery status, so the inbox
+can show a delivery-failure label only when that detail is present in an alert payload.

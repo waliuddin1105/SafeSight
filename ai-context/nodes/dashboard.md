@@ -39,5 +39,9 @@ The testing lab starts with an explicit input choice, then exposes only compatib
 selectors. Webcam tests use active versions; recording/image jobs pin immutable versions.
 
 The login page overrides the dashboard main's width cap so its industrial photograph
-fills the right viewport edge. Branding is a plain SafeSight wordmark; alert controls
-sit in a compact, right-aligned toolbar below the overview header.
+fills the right viewport edge. Branding is a plain SafeSight wordmark. The alert inbox
+uses a page header with unread severity badge, persistent sound preference, and
+per-user read actions. It polls the existing alert endpoint every five seconds and
+shows explicit loading, API error, and stale/offline monitoring states. Incident
+details supply evidence thumbnails and evaluation labels when available. New critical
+IDs cause one sound cue per browser session; acknowledgement clears the critical banner.
