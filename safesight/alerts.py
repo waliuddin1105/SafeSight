@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import hashlib
 from datetime import timedelta
 from sqlalchemy import select, func
 
@@ -25,14 +26,14 @@ def policy_for(location: Location | None, subtype: str) -> dict:
 def queue_email(db, alert: Alert, recipient: str, kind: str, *, attach_frame: bool = False) -> None:
     if os.getenv("ALERT_EMAIL_ENABLED", "false").lower() != "true":
         return
-    key = f"{alert.event_key}:{kind}:{recipient}"
+    key = f"{alert.event_key}:{kind}:{hashlib.sha256(recipient.encode()).hexdigest()}"
     if db.scalar(select(AlertDelivery.id).where(AlertDelivery.delivery_key == key)):
         return
     if kind == "initial" and alert.location_id:
         hour = utcnow().replace(minute=0, second=0, microsecond=0)
         sent = db.scalar(select(func.count()).select_from(AlertDelivery).join(Alert, AlertDelivery.alert_id == Alert.id).where(Alert.location_id == alert.location_id, AlertDelivery.recipient == recipient, AlertDelivery.created_at >= hour, AlertDelivery.delivery_key.like("%:initial:%"))) or 0
         if sent >= 5:
-            key = f"critical-summary:{alert.location_id}:{hour.isoformat()}:{recipient}"
+            key = f"critical-summary:{alert.location_id}:{hour.isoformat()}:{hashlib.sha256(recipient.encode()).hexdigest()}"
             if db.scalar(select(AlertDelivery.id).where(AlertDelivery.delivery_key == key)):
                 return
             db.add(AlertDelivery(delivery_key=key, recipient=recipient, subject="[CRITICAL] Additional SafeSight alerts", body="The location exceeded five critical emails this hour. Review the active alerts in the SafeSight dashboard.", attach_frame=False, next_attempt_at=utcnow(), created_at=utcnow()))

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import hashlib
 import os
 import smtplib
 import time
@@ -102,7 +103,7 @@ class Notifier:
                 for recipient in recipients(db, location):
                     if db.scalar(select(DailyReport.id).where(DailyReport.location_id == location.id, DailyReport.local_date == day.isoformat(), DailyReport.recipient == recipient)):
                         continue
-                    delivery = AlertDelivery(delivery_key=f"report:{location.id}:{day}:{recipient}", recipient=recipient, subject=f"SafeSight daily report — {location.name} — {day}", body=body, status="queued", next_attempt_at=now, created_at=now)
+                    delivery = AlertDelivery(delivery_key=f"report:{location.id}:{day}:{hashlib.sha256(recipient.encode()).hexdigest()}", recipient=recipient, subject=f"SafeSight daily report — {location.name} — {day}", body=body, status="queued", next_attempt_at=now, created_at=now)
                     db.add(delivery)
                     db.flush()
                     db.add(DailyReport(location_id=location.id, local_date=day.isoformat(), timezone=location.timezone, recipient=recipient, delivery_id=delivery.id, created_at=now))
