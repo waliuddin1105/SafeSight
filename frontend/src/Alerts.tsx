@@ -1,29 +1,8 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { AlertCircle, AlertTriangle, Bell, Check, CheckCheck, Clock3, Flame, Info, ShieldCheck, Volume2, VolumeX } from "lucide-react";
 import { api } from "./api";
+import { useAlertStore } from "./AlertStore";
 import type { Incident, Location, Source } from "./types";
-
-interface AlertItem {
-  id: string; incident_id: string | null; location_id: string | null;
-  title: string; kind: string; severity: string; active: boolean; read: boolean;
-  acknowledged_at: string | null;
-  details: { reason?: string; location?: string; uncertain?: boolean; delivery_failed?: boolean };
-  created_at: string;
-}
-const SOUND_KEY = "safesight.alertSound";
-function storedSound() { try { return localStorage.getItem(SOUND_KEY) === "on"; } catch { return false; } }
-function beep() {
-  try {
-    const context = new AudioContext(), oscillator = context.createOscillator(), gain = context.createGain();
-    oscillator.type = "sine"; oscillator.frequency.value = 740;
-    gain.gain.setValueAtTime(0.0001, context.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.08, context.currentTime + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.19);
-    oscillator.connect(gain).connect(context.destination);
-    oscillator.start(); oscillator.stop(context.currentTime + 0.2);
-    oscillator.onended = () => { void context.close(); };
-  } catch { /* Audio may be unavailable. */ }
-}
 function relative(value: string, now: number) {
   const seconds = Math.max(0, Math.floor((now - new Date(value).getTime()) / 1000));
   if (seconds < 60) return "Just now";
@@ -41,54 +20,22 @@ export function Alerts({ monitoring, lastChecked, locations, sources, zone, onOp
   monitoring: boolean | null; lastChecked: number | null; locations: Location[]; sources: Source[];
   zone: string; onOpenIncident: (id: string) => void;
 }) {
-  const [items, setItems] = useState<AlertItem[]>([]);
+  const { items, unreadCount, state, error, sound, refresh, toggleSound, action, markAllRead } = useAlertStore();
   const headingId = useId();
   const [details, setDetails] = useState<Record<string, Incident>>({});
-  const [sound, setSound] = useState(storedSound);
-  const soundRef = useRef(sound), seen = useRef<Set<string> | null>(null), pending = useRef(false), loadedDetails = useRef(new Set<string>());
-  const [state, setState] = useState<"loading" | "ready" | "error">("loading");
-  const [error, setError] = useState(""), [now, setNow] = useState(Date.now()), [announcement, setAnnouncement] = useState("");
-
-  const refresh = useCallback(async () => {
-    if (pending.current) return;
-    pending.current = true;
-    try {
-      const response = await api<{ items: AlertItem[] }>("/alerts");
-      const ids = new Set(response.items.filter(item => item.active && item.severity === "critical" && !item.acknowledged_at).map(item => item.id));
-      if (seen.current) {
-        const fresh = [...ids].filter(id => !seen.current?.has(id));
-        if (fresh.length) { setAnnouncement(`${fresh.length} new critical alert${fresh.length === 1 ? "" : "s"}`); if (soundRef.current) beep(); }
-      }
-      seen.current = new Set([...(seen.current || []), ...ids]);
-      setItems(response.items); setState("ready"); setError("");
-      const incidentIds = [...new Set(response.items.map(item => item.incident_id).filter((id): id is string => !!id))].filter(id => !loadedDetails.current.has(id)).slice(0, 20);
-      await Promise.all(incidentIds.map(async id => {
-        try { const detail = await api<Incident>(`/incidents/${id}`); loadedDetails.current.add(id); setDetails(current => ({ ...current, [id]: detail })); }
-        catch { /* Alert remains visible without evidence. */ }
-      }));
-    } catch (failure) { setError((failure as Error).message); setState("error"); }
-    finally { pending.current = false; }
+  const loadedDetails = useRef(new Set<string>());
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const clock = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(clock);
   }, []);
   useEffect(() => {
-    let alive = true;
-    const poll = () => { if (alive && !document.hidden) void refresh(); };
-    poll();
-    const timer = window.setInterval(poll, 5000), clock = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => { alive = false; window.clearInterval(timer); window.clearInterval(clock); };
-  }, [refresh]);
-  function toggleSound() {
-    const next = !sound; soundRef.current = next; setSound(next);
-    try { localStorage.setItem(SOUND_KEY, next ? "on" : "off"); } catch { /* Storage may be disabled. */ }
-    if (next) beep();
-  }
-  async function action(id: string, command: "read" | "acknowledge") {
-    try { await api(`/alerts/${id}/${command}`, { method: "POST" }); await refresh(); }
-    catch (failure) { setError((failure as Error).message); setState("error"); }
-  }
-  async function markAllRead() {
-    try { for (const item of items.filter(item => !item.read)) await api(`/alerts/${item.id}/read`, { method: "POST" }); await refresh(); }
-    catch (failure) { setError((failure as Error).message); setState("error"); }
-  }
+    const ids = [...new Set(items.map(item => item.incident_id).filter((id): id is string => !!id))].filter(id => !loadedDetails.current.has(id)).slice(0, 20);
+    void Promise.all(ids.map(async id => {
+      try { const detail = await api<Incident>(`/incidents/${id}`); loadedDetails.current.add(id); setDetails(current => ({ ...current, [id]: detail })); }
+      catch { /* Alert remains visible without evidence. */ }
+    }));
+  }, [items]);
   const unread = items.filter(item => !item.read);
   const critical = items.filter(item => item.active && item.severity === "critical" && !item.acknowledged_at);
   const sorted = [...items].sort((a, b) => Number(b.severity === "critical" && !b.read) - Number(a.severity === "critical" && !a.read) || new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
@@ -96,10 +43,9 @@ export function Alerts({ monitoring, lastChecked, locations, sources, zone, onOp
   const checked = lastChecked === null ? null : Math.max(0, Math.floor((now - lastChecked) / 1000));
   return <section className="alert-center" aria-labelledby={headingId}>
     <div className="alert-header">
-      <div className="alert-heading"><div className="alert-heading-icon"><Bell size={20} aria-hidden="true" /></div><div><p className="alert-kicker">MONITORING DESK</p><h2 id={headingId}>Alerts <output className={`alert-count ${unread.length === 0 ? "zero" : unread.some(item => item.severity === "critical") ? "critical" : "warning"}`} aria-label={`${unread.length} unread alerts`}>{unread.length}</output></h2></div></div>
+      <div className="alert-heading"><div className="alert-heading-icon"><Bell size={20} aria-hidden="true" /></div><div><p className="alert-kicker">MONITORING DESK</p><h2 id={headingId}>Alerts <output className={`alert-count ${unreadCount === 0 ? "zero" : unread.some(item => item.severity === "critical") ? "critical" : "warning"}`} aria-label={`${unreadCount} unread alerts`}>{unreadCount}</output></h2></div></div>
       <div className="alert-controls"><button type="button" className="alert-control" onClick={toggleSound} aria-pressed={sound} title={sound ? "Mute audible alerts" : "Enable audible alerts and play a test sound"}>{sound ? <Volume2 size={18} /> : <VolumeX size={18} />}<span>Sound alerts: {sound ? "On" : "Off"}</span></button><button type="button" className="alert-control" onClick={() => void markAllRead()} disabled={!unread.length || state !== "ready"}><CheckCheck size={18} /> Mark all read</button></div>
     </div>
-    <span className="sr-only" aria-live="assertive">{announcement}</span>
     {state === "loading" && <output className="alert-skeleton" aria-label="Loading alerts"><span /><span /><span /></output>}
     {state === "error" && <div className="alert-error" role="alert"><AlertCircle size={22} /><div><strong>Alerts are unavailable</strong><p>{error || "The alert connection stopped. Monitoring status cannot be confirmed."}</p></div><button type="button" onClick={() => void refresh()}>Retry</button></div>}
     {state === "ready" && <>

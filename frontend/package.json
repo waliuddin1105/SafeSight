@@ -7,12 +7,14 @@
     "dev": "vite --host 127.0.0.1",
     "build": "tsc -b && vite build",
     "test": "playwright test",
-    "test:alerts": "playwright test -c alerts.playwright.config.ts"
+    "test:alerts": "playwright test -c alerts.playwright.config.ts",
+    "test:ui": "playwright test -c ui.playwright.config.ts"
   },
   "dependencies": {
     "lucide-react": "0.468.0",
     "react": "19.2.0",
-    "react-dom": "19.2.0"
+    "react-dom": "19.2.0",
+    "react-router": "7.18.7"
   },
   "devDependencies": {
     "@playwright/test": "1.56.1",
