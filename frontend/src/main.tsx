@@ -156,7 +156,6 @@ function App() {
       <aside>
         <div className="aside-top">
           <div className="brand">
-            <ShieldCheck />
             SafeSight
           </div>
           <button

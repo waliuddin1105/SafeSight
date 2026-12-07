@@ -37,3 +37,7 @@ Layout is responsive from 320px up: a compact sticky header exposes navigation a
 
 The testing lab starts with an explicit input choice, then exposes only compatible model
 selectors. Webcam tests use active versions; recording/image jobs pin immutable versions.
+
+The login page overrides the dashboard main's width cap so its industrial photograph
+fills the right viewport edge. Branding is a plain SafeSight wordmark; alert controls
+sit in a compact, right-aligned toolbar below the overview header.

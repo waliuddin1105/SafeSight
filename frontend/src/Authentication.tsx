@@ -1,6 +1,6 @@
 
 import { useEffect, useState, type FormEvent } from "react";
-import { ShieldCheck, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { api, setCsrf } from "./api";
 import type { AuthResponse, User } from "./types";
 // @ts-ignore CSS is loaded by the bundler; TypeScript may not have CSS module declarations.
@@ -58,10 +58,6 @@ export function Authentication({
       <section className="signin-panel">
 
         <header className="signin-brand">
-          <div className="brand-mark">
-            <ShieldCheck size={25} strokeWidth={2} />
-          </div>
-
           <span className="brand-name">SafeSight</span>
 
           <span className="brand-divider" />
