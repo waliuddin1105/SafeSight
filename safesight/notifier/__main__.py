@@ -19,6 +19,7 @@ from safesight.alerts import create_outage_alert, queue_email, recipients, resol
 from safesight.config import settings, within
 from safesight.storage.database import database
 from safesight.storage.schema import Alert, AlertDelivery, DailyReport, Evidence, Incident, Location, Source, SystemState, utcnow
+from safesight.notifier.pdf import build_daily_report_pdf
 
 LOG = logging.getLogger(__name__)
 
@@ -103,7 +104,10 @@ class Notifier:
                 for recipient in recipients(db, location):
                     if db.scalar(select(DailyReport.id).where(DailyReport.location_id == location.id, DailyReport.local_date == day.isoformat(), DailyReport.recipient == recipient)):
                         continue
-                    delivery = AlertDelivery(delivery_key=f"report:{location.id}:{day}:{hashlib.sha256(recipient.encode()).hexdigest()}", recipient=recipient, subject=f"SafeSight daily report — {location.name} — {day}", body=body, status="queued", next_attempt_at=now, created_at=now)
+                    report_path = self.media / "reports" / "daily" / f"{location.id}_{day.isoformat()}.pdf"
+                    build_daily_report_pdf(location_name=location.name, local_date=day, timezone_name=location.timezone, incidents=incidents, counts=counts, reviews=reviews, unresolved=unresolved, outages=outages, failed_deliveries=failed, downtime_minutes=downtime / 60, output_path=report_path)
+                    relative_report_path = report_path.relative_to(self.media).as_posix()
+                    delivery = AlertDelivery(delivery_key=f"report:{location.id}:{day}:{hashlib.sha256(recipient.encode()).hexdigest()}", recipient=recipient, subject=f"SafeSight daily report — {location.name} — {day}", body=body + "\nThe full formatted report is attached as a PDF.\n", attachment_path=relative_report_path, status="queued", next_attempt_at=now, created_at=now)
                     db.add(delivery)
                     db.flush()
                     db.add(DailyReport(location_id=location.id, local_date=day.isoformat(), timezone=location.timezone, recipient=recipient, delivery_id=delivery.id, created_at=now))
@@ -115,7 +119,8 @@ class Notifier:
             import base64
             payload = {"from": self.sender, "to": [delivery.recipient], "subject": delivery.subject, "text": delivery.body}
             if attachment:
-                payload["attachments"] = [{"filename": "evidence.jpg", "content": base64.b64encode(attachment).decode("ascii")}]
+                filename = Path(delivery.attachment_path).name if delivery.attachment_path else "evidence.jpg"
+                payload["attachments"] = [{"filename": filename, "content": base64.b64encode(attachment).decode("ascii")}]
             response = requests.post("https://api.resend.com/emails", headers={"Authorization": f"Bearer {os.environ['RESEND_API_KEY']}", "Idempotency-Key": delivery.delivery_key}, json=payload, timeout=10)
             response.raise_for_status()
             return response.json()["id"]
@@ -124,7 +129,9 @@ class Notifier:
             message["From"], message["To"], message["Subject"] = self.sender, delivery.recipient, delivery.subject
             message.set_content(delivery.body)
             if attachment:
-                message.add_attachment(attachment, maintype="image", subtype="jpeg", filename="evidence.jpg")
+                filename = Path(delivery.attachment_path).name if delivery.attachment_path else "evidence.jpg"
+                maintype, subtype = ("application", "pdf") if filename.lower().endswith(".pdf") else ("image", "jpeg")
+                message.add_attachment(attachment, maintype=maintype, subtype=subtype, filename=filename)
             with smtplib.SMTP(os.environ["ALERT_SMTP_HOST"], int(os.getenv("ALERT_SMTP_PORT", "587")), timeout=10) as smtp:
                 smtp.starttls()
                 smtp.login(os.environ["ALERT_SMTP_USER"], os.environ["ALERT_SMTP_PASSWORD"])
@@ -145,14 +152,20 @@ class Notifier:
             alert = db.get(Alert, row.alert_id) if row.alert_id else None
             incident = db.get(Incident, alert.incident_id) if alert and alert.incident_id else None
             suppressed = bool(incident and incident.evaluation_only)
-            frame = db.scalar(select(Evidence).where(Evidence.incident_id == incident.id, Evidence.kind == "frame")) if incident and row.attach_frame else None
             attachment = None
-            if frame and frame.state == "ready" and frame.path:
-                path = within(self.media, frame.path)
+            frame = None
+            if row.attachment_path:
+                path = within(self.media, row.attachment_path)
                 if path.is_file() and path.stat().st_size <= int(os.getenv("ALERT_MAX_ATTACHMENT_BYTES", "8388608")):
                     attachment = path.read_bytes()
-            if frame and attachment is None:
-                row.body += "\nEvidence frame unavailable at send time."
+            elif incident and row.attach_frame:
+                frame = db.scalar(select(Evidence).where(Evidence.incident_id == incident.id, Evidence.kind == "frame"))
+                if frame and frame.state == "ready" and frame.path:
+                    path = within(self.media, frame.path)
+                    if path.is_file() and path.stat().st_size <= int(os.getenv("ALERT_MAX_ATTACHMENT_BYTES", "8388608")):
+                        attachment = path.read_bytes()
+            if (frame or row.attachment_path) and attachment is None:
+                row.body += "\nThe report attachment was unavailable at send time."
             try:
                 provider_id = None if suppressed else self.send(row, attachment)
                 failure = None

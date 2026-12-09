@@ -107,6 +107,8 @@ pycparser==3.12 ; implementation_name != 'PyPy'
     # via cffi
 pydantic==2.12.4
     # via -r requirements.in
+reportlab==4.4.4
+    # via -r requirements.in
 pydantic-core==2.41.5
     # via pydantic
 pyparsing==3.3.3
